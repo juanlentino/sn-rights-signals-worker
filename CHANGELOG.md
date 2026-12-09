@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Security
+- **`ws` is held at 8.23.0 or later.** An `overrides` entry moves the test tooling's `ws` from 8.21.3 to 8.23.1. Versions before 8.23.0 can be made to run out of memory by a flood of pings (GHSA-37g9-w4hg-h9qr). `ws` is a development dependency of miniflare here: the deployed Worker never included it.
+
 ## 1.40.1 - 2026-11-22
 
 ### Fixed
