@@ -19,6 +19,12 @@ updates:
       # (no provenance); lift both together once a pool-workers release with provenance exists.
       - dependency-name: "vitest"
         versions: [">=5.0.0"]
+      # Held 2026-12-09 (owner): wrangler 4.165.0 added cloudflare@5.2.0, which
+      # brings 42 packages with no provenance attestation, and 4.172.1 still
+      # pins it. Lift when wrangler depends on cloudflare >= 7 (attests, no
+      # dependencies); the attestation gate will say if the tree is clean.
+      - dependency-name: "wrangler"
+        versions: [">=4.165.0"]
     groups:
       npm:
         patterns: ["*"]
