@@ -4,6 +4,7 @@
 
 ### Security
 - **`ws` is held at 8.23.0 or later.** An `overrides` entry moves the test tooling's `ws` from 8.21.3 to 8.23.1. Versions before 8.23.0 can be made to run out of memory by a flood of pings (GHSA-37g9-w4hg-h9qr). `ws` is a development dependency of miniflare here: the deployed Worker never included it.
+- **Dependabot holds wrangler below 4.165.0.** From 4.165.0 wrangler depends on `cloudflare` 5.2.0, which brings 42 packages with no provenance attestation; the attestation gate refused the bump and the allowlist was not widened for it (owner, 2026-12-09). Lift the ignore in `.github/dependabot.yml` when wrangler moves to `cloudflare` 7 or later.
 
 ## 1.40.1 - 2026-11-22
 
