@@ -154,7 +154,7 @@ describe("the echoes read", () => {
     expect(echoesQuery(7)).toContain("blob4 AS verified");
     expect(echoesQuery(7)).toContain("blob5 AS via");
     expect(echoesQuery(7)).toContain("blob5 != 'network'");
-    expect(echoesQuery(7)).toContain("AND NOT (blob1 = 'meta' AND blob5 != 'network' AND NOT (blob2 LIKE '/r/%'))");
+    expect(echoesQuery(7)).toContain("AND NOT (blob1 = 'meta' AND blob5 != 'network' AND NOT (blob2 LIKE '/r/%' OR (blob2 LIKE '/cv/%' AND blob2 != '/cv/')))");
     expect(echoesQuery(7)).toContain("blob4 != '1'");
     expect(echoesQuery(7)).toContain("INTERVAL '7' DAY");
     expect(echoesQuery(9999)).toContain("INTERVAL '90' DAY");

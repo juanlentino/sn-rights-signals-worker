@@ -139,11 +139,12 @@ export function echoesQuery(days) {
     "SELECT blob1 AS family, blob2 AS path, blob3 AS observed_at, blob4 AS verified, blob5 AS via, sum(_sample_interval) AS hits " +
     `FROM sn_share_echoes WHERE timestamp > NOW() - INTERVAL '${d}' DAY ` +
     // The row cap is spent on shares only (the plugin's rules, inc/share-echoes.php):
-    // Meta also crawls on its own schedule, so it counts on /r/ links alone, and an
+    // Meta also crawls on its own schedule, so it counts on coded links alone (/r/CODE,
+    // /cv/CODE; the plugin reads the code out and leaves the rest of /cv/ out), and an
     // app that fetches from its own servers counts only when Cloudflare verified it.
     // A Meta fetch matched by Meta's network (blob5 'network', 1.40.0) passes both:
     // the network is its proof, and it is a send, not a crawl.
-    "AND NOT (blob1 = 'meta' AND blob5 != 'network' AND NOT (blob2 LIKE '/r/%')) " +
+    "AND NOT (blob1 = 'meta' AND blob5 != 'network' AND NOT (blob2 LIKE '/r/%' OR (blob2 LIKE '/cv/%' AND blob2 != '/cv/'))) " +
     "AND NOT (blob1 IN ('meta','linkedin','slack','discord','x') AND blob4 != '1' AND NOT (blob1 = 'meta' AND blob5 = 'network')) " +
     "GROUP BY family, path, observed_at, verified, via " +
     `ORDER BY observed_at DESC LIMIT ${ECHOES_LIMIT} FORMAT JSON`
