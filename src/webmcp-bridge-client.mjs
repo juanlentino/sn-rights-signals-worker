@@ -812,12 +812,13 @@ export function snWebmcpMeasured(w, tool, fn) {
 }
 
 /**
- * SPEC-PIN (2026-12-24). The tool-registration surface for in-page agents is
- * `document.modelContext.registerTool({ name, description, inputSchema,
- * execute })`, from the W3C Web Machine Learning Community Group's WebMCP
- * draft. Chrome first had the object at `navigator.modelContext`, deprecated
- * that address in 150 and removed it in 152
- * (developer.chrome.com/docs/ai/webmcp/updates).
+ * SPEC-PIN (2026-12-24). Chrome keeps the tool-registration object for in-page
+ * agents at `document.modelContext`; a tool is added with `registerTool({ name,
+ * description, inputSchema, execute })`. Chrome first had the object at
+ * `navigator.modelContext`, deprecated that address in 150 and removed it in
+ * 152 (developer.chrome.com/docs/ai/webmcp/updates). The WebMCP draft of
+ * 2026-12-24 (webmachinelearning.github.io/webmcp) names `window.toolManager`
+ * instead; that address is not read here.
  *
  * snAgentApi() therefore looks at document.modelContext first, then at
  * navigator.modelContext for older builds, then at window.agent for
