@@ -13,10 +13,9 @@
 // test or the guard cannot see a dropped reference in it.
 
 // See the SPEC-PIN comment above snWebmcpMain (bottom of this file) for the
-// registration surface this probes and why the precedence order below is
-// unchanged by that pin.
+// registration surface this probes and the reason for the order below.
 export function snAgentApi(w) {
-  var api = (w && w.navigator && w.navigator.modelContext) || (w && w.agent) || null;
+  var api = (w && w.document && w.document.modelContext) || (w && w.navigator && w.navigator.modelContext) || (w && w.agent) || null;
   return api && typeof api.registerTool === "function" ? api : null;
 }
 
@@ -813,23 +812,18 @@ export function snWebmcpMeasured(w, tool, fn) {
 }
 
 /**
- * SPEC-PIN (2026-08-28). Current tool-registration surface for in-page agents
- * is `navigator.modelContext.registerTool({ name, description, inputSchema,
- * execute })` — a W3C WebMachineLearning Community Group Draft Report
- * (latest publication 2026-04-23; editors Brandon Walderman/Microsoft,
- * Khushal Sagar & Dominic Farolino/Google), shipped in Chrome 146
- * (2026-02) as `navigator.modelContext`. Cloudflare's own Browser Run
- * WebMCP developer preview (developers.cloudflare.com/browser-run/features/
- * webmcp/, blog.cloudflare.com/webmcp) targets this exact same surface —
- * their edge-injected bridge.js calls registerTool() the same way this file
- * does, which is the production precedent this task's design follows.
- * `provideContext()` is a sibling API on the same object for ambient (not
- * tool-call) context; unused here.
+ * SPEC-PIN (2026-12-24). The tool-registration surface for in-page agents is
+ * `document.modelContext.registerTool({ name, description, inputSchema,
+ * execute })`, from the W3C Web Machine Learning Community Group's WebMCP
+ * draft. Chrome first had the object at `navigator.modelContext`, deprecated
+ * that address in 150 and removed it in 152
+ * (developer.chrome.com/docs/ai/webmcp/updates).
  *
- * The existing snAgentApi() probe — navigator.modelContext first, window.agent
- * as a fallback for pre-standardization or non-Chrome implementations, gated
- * on registerTool existing — is UNCHANGED by this pin: it already resolves to
- * the confirmed surface. Only the registration CALL SHAPE below is new.
+ * snAgentApi() therefore looks at document.modelContext first, then at
+ * navigator.modelContext for older builds, then at window.agent for
+ * pre-standardization or non-Chrome implementations. It takes the first one
+ * present and uses it only if registerTool exists. A browser without any of
+ * them registers nothing.
  */
 export function snWebmcpMain(w) {
   var win = w || (typeof window !== "undefined" ? window : null);
