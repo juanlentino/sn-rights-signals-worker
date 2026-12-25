@@ -17,8 +17,6 @@
 import { ipRangesUrlFor } from "./taxonomy.mjs";
 import { ipInCidr, parseIp } from "./cidr.mjs";
 
-export { ipInCidr } from "./cidr.mjs";
-
 const REFRESH_MS = 24 * 60 * 60 * 1000; // at most one fetch per list per day
 const USABLE_MS = 2 * REFRESH_MS; // a list older than this is not used
 const RETRY_MS = 15 * 60 * 1000; // after a failure, wait before trying again

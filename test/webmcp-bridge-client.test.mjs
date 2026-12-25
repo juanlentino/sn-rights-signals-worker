@@ -7,8 +7,12 @@ import {
 import { TDM_POLICY_URL, LICENSE_URL, TDMREP_URL, ROBOTS_URL } from "../src/constants.mjs";
 
 describe("snAgentApi", () => {
-  it("prefers navigator.modelContext, falls back to window.agent, else null", () => {
+  it("prefers document.modelContext, then navigator.modelContext, then window.agent, else null", () => {
+    const dc = { registerTool: () => {} };
     const mc = { registerTool: () => {} };
+    expect(snAgentApi({ document: { modelContext: dc }, navigator: { modelContext: mc } })).toBe(dc);
+    expect(snAgentApi({ document: { modelContext: dc }, navigator: {} })).toBe(dc);
+    expect(snAgentApi({ document: {}, navigator: { modelContext: mc } })).toBe(mc);
     expect(snAgentApi({ navigator: { modelContext: mc } })).toBe(mc);
     const ag = { registerTool: () => {} };
     expect(snAgentApi({ navigator: {}, agent: ag })).toBe(ag);
@@ -32,6 +36,12 @@ describe("snWebmcpMain", () => {
       type: "object", properties: {}, additionalProperties: false,
     });
     expect(typeof byName["get-rights-terms"].execute).toBe("function");
+  });
+
+  it("registers the five tools when only document.modelContext exists", () => {
+    const calls = [];
+    snWebmcpMain({ document: { modelContext: { registerTool: (spec) => calls.push(spec) } }, navigator: {} });
+    expect(calls).toHaveLength(5);
   });
 
   it("no-ops silently when there is no document", () => {
@@ -912,6 +922,9 @@ describe("serialization self-containment", () => {
       navigator: { modelContext: { registerTool: (spec) => registered.push(spec) } },
     });
     expect(registered.map((r) => r.name).sort()).toEqual(["get-citation", "get-rights-terms", "get-site-map", "related-notes", "verify-page"]);
+    const onDocument = [];
+    composed.snWebmcpMain({ document: { modelContext: { registerTool: (spec) => onDocument.push(spec) } }, navigator: {} });
+    expect(onDocument).toHaveLength(5);
     // no-op guards, driven too: absent document, absent agent API.
     expect(() => composed.snWebmcpMain({ navigator: { modelContext: { registerTool: () => {} } } })).not.toThrow();
     expect(() => composed.snWebmcpMain({ document: {}, navigator: {} })).not.toThrow();

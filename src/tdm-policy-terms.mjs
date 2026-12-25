@@ -23,7 +23,6 @@ import {
   ROBOTS_URL,
   SITE_ORIGIN,
   TDMREP_URL,
-  TDM_POLICY_URL,
 } from "./constants.mjs";
 
 // Section list, in document order. Each entry renders as <section id> with an
@@ -376,5 +375,3 @@ export const POLICY_TITLE = "Text and Data Mining Policy";
 export const POLICY_DESCRIPTION =
   `How ${SITE_ORIGIN.replace("https://", "")} reserves text-and-data-mining rights, and the ` +
   `attribution condition on which it licenses AI training.`;
-
-export { TDM_POLICY_URL };

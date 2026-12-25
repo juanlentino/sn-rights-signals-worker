@@ -178,8 +178,8 @@ it, or with the limiter unbound or failing, nothing is fetched and the request
 reads as `unsigned`. It resolves to one of `unsigned`, `valid`, `invalid` or
 `unknown-key`, recorded in blob 11 of the sensor row. Ed25519 keys only. An
 empty or unreachable directory reads as `unsigned`; `unknown-key` means the
-directory published keys and this one was not among them; `invalid` means the
-key was found and the signature did not hold. Since 1.38.0 (web-bot-auth
+directory published keys and this one was not among them in a form that can be
+imported; `invalid` means the key was found and the signature did not hold. Since 1.38.0 (web-bot-auth
 0.2.0) a signature must also carry `alg="ed25519"`, cover bare `@authority` or
 `@target-uri` and the `Signature-Agent` header, and use a canonical 64-byte
 nonce if it has one; otherwise it is `invalid`. No age cap beyond `expires`,

@@ -19,14 +19,7 @@
 
 import { verify } from "web-bot-auth";
 import { verifierFromJWK } from "web-bot-auth/crypto";
-import { jwkThumbprint } from "jsonwebkey-thumbprint";
 import { underWebmcpLimit } from "./webmcp-call.mjs";
-
-// web-bot-auth 0.2.0 dropped its `helpers` export; these are the same two
-// functions (SHA-256, unpadded base64url) the thumbprint was computed with.
-const sha256 = (b) => crypto.subtle.digest("SHA-256", b);
-const base64url = (b) =>
-  btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 
 export const SIG_UNSIGNED = "unsigned";
 export const SIG_VALID = "valid";
@@ -225,7 +218,7 @@ function emptyDirectory(ttl) {
  * "the agent published nothing" and "we could not reach what it published" are
  * the same evidence, and neither says anything about the key itself.
  * `unknown-key` is reserved for a directory that answered, published keys, and
- * did not include this one.
+ * did not include this one in a form that can be imported.
  *
  * Anything unexpected resolves to SIG_UNSIGNED. This function has no failure
  * mode that reaches the caller.
@@ -243,17 +236,18 @@ export async function resolveSignatureState(request, env) {
     const keys = await fetchDirectoryKeys(origin, () => underWebmcpLimit(request, env, "wba-dir:"));
     if (keys.length === 0) return SIG_UNSIGNED;
 
-    let match = null;
+    // verifierFromJWK names each key by its JWK thumbprint, which is what a
+    // keyid must be. An x that is not 32 bytes of base64url is skipped before
+    // the import, which is the slow step; the import ignores ASCII white space
+    // and takes + and / too, so the test does the same.
+    let verifier = null;
     for (const jwk of keys) {
       if (jwk?.kty !== "OKP" || jwk?.crv !== "Ed25519" || typeof jwk?.x !== "string") continue;
-      const tp = await jwkThumbprint(
-        { kty: jwk.kty, crv: jwk.crv, x: jwk.x },
-        sha256,
-        base64url
-      );
-      if (tp === keyId) { match = jwk; break; }
+      if (!/^[\w+/-]{43}=?$/.test(jwk.x.replace(/[\t\n\f\r ]/g, ""))) continue;
+      const v = await verifierFromJWK({ kty: jwk.kty, crv: jwk.crv, x: jwk.x }).catch(() => null);
+      if (v?.keyid === keyId) { verifier = v; break; }
     }
-    if (!match) return SIG_UNKNOWN_KEY;
+    if (!verifier) return SIG_UNKNOWN_KEY;
 
     try {
       // 1.38.0: web-bot-auth 0.2.0. Only kty/crv/x go to the verifier, so a
@@ -263,7 +257,6 @@ export async function resolveSignatureState(request, env) {
       // finite value. 0.2.0 also requires `alg`, a matching algorithm, bare
       // @authority or @target-uri covered, Signature-Agent covered when
       // sent, and a canonical nonce; those have no switch, and fail here.
-      const verifier = await verifierFromJWK({ kty: match.kty, crv: match.crv, x: match.x });
       await verify(request, {
         resolver: async () => verifier,
         algorithms: ["ed25519"],

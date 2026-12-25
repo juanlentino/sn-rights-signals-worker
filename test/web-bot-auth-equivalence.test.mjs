@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { handSign, keyPair } from "./helpers/hand-sign.mjs";
+import { handSign, keyPair, thumbprint } from "./helpers/hand-sign.mjs";
 import {
   resolveSignatureState,
   SIG_INVALID,
@@ -76,6 +76,11 @@ describe("web-bot-auth equivalence: the four states", () => {
     expect((await state({}, { published: [other.pub] })).result).toBe(SIG_UNKNOWN_KEY);
   });
 
+  it("unknown-key: the directory lists the key in a form that cannot be imported", async () => {
+    const bad = { kty: "OKP", crv: "Ed25519", x: "AA" };
+    expect((await state({ keyid: await thumbprint(bad) }, { published: [bad] })).result).toBe(SIG_UNKNOWN_KEY);
+  });
+
   it("unsigned, with no fetch: no Signature-Agent header", async () => {
     const { result, spy } = await state({ sendAgent: false });
     expect(result).toBe(SIG_UNSIGNED);
@@ -97,6 +102,35 @@ describe("web-bot-auth equivalence: key resolution", () => {
     const a = agent();
     publish({ ...key.pub, alg: "Ed25519", kid: "not-the-thumbprint", use: "sig" });
     expect(await resolveSignatureState(await handSign(URL_, a, key), env)).toBe(SIG_VALID);
+  });
+
+  it("only an x that can hold 32 bytes is imported, and the right key is still found", async () => {
+    const key = await keyPair();
+    const a = agent();
+    const xs = ["", "AA", `!${key.pub.x.slice(1)}`, `${key.pub.x}==`, `${key.pub.x}A`];
+    publish(...xs.map((x) => ({ ...key.pub, x })), key.pub);
+    const imports = vi.spyOn(crypto.subtle, "importKey");
+    expect(await resolveSignatureState(await handSign(URL_, a, key), env)).toBe(SIG_VALID);
+    expect(imports).toHaveBeenCalledTimes(1);
+  });
+
+  it("a key whose x is padded or holds white space is still used", async () => {
+    const key = await keyPair();
+    for (const x of [`${key.pub.x}=`, `${key.pub.x} `, ` ${key.pub.x.slice(0, 9)} ${key.pub.x.slice(9)}`]) {
+      const jwk = { ...key.pub, x };
+      publish(jwk);
+      const request = await handSign(URL_, agent(), key, { keyid: await thumbprint(jwk) });
+      expect(await resolveSignatureState(request, env)).toBe(SIG_VALID);
+    }
+  });
+
+  it("a key whose x is written with + and / is still used", async () => {
+    let key;
+    do { key = await keyPair(); } while (!/[-_]/.test(key.pub.x));
+    const jwk = { ...key.pub, x: key.pub.x.replaceAll("-", "+").replaceAll("_", "/") };
+    publish(jwk);
+    const request = await handSign(URL_, agent(), key, { keyid: await thumbprint(jwk) });
+    expect(await resolveSignatureState(request, env)).toBe(SIG_VALID);
   });
 
   it("an Ed25519 key is found among non-Ed25519 entries", async () => {

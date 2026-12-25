@@ -11,7 +11,7 @@ import { fullRobotsTxt, originTail } from "./robots-block.mjs";
 // present in the origin fetch — belt-and-suspenders in case the toggle gets
 // re-enabled by mistake later; it costs nothing when the toggle stays off.
 // If robots.txt output ever looks duplicated again, the toggle is back on —
-// revert this file to appendLicenseOnly(body) (see git history, v1.1.1)
+// go back to appendLicenseOnly(body) from tag v1.1.1 (robots-block.mjs)
 // before debugging anything else.
 //
 // 1.40.1: when the origin answers with its file, the served body is built
