@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-## 1.41.1 - 2026-12-24
+## 1.41.1 - 2026-12-25
 
 ### Fixed
 - **The WebMCP bridge finds the tool-registration object where current Chrome keeps it.** Chrome moved it from `navigator.modelContext` to `document.modelContext` and removed the old address in 152, so the bridge registered nothing from that version on. It now looks at `document.modelContext`, then `navigator.modelContext`, then `window.agent`. A browser without WebMCP still registers nothing. The bridge's bytes change, so its `integrity` hash changes on every page that carries the tag. Tests: `test/webmcp-bridge-client.test.mjs` adds a case for a window that has only `document.modelContext`, also run on the composed source; red without the change.

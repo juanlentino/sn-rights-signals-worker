@@ -124,6 +124,15 @@ describe("web-bot-auth equivalence: key resolution", () => {
     }
   });
 
+  it("a key whose x is written with + and / is still used", async () => {
+    let key;
+    do { key = await keyPair(); } while (!/[-_]/.test(key.pub.x));
+    const jwk = { ...key.pub, x: key.pub.x.replaceAll("-", "+").replaceAll("_", "/") };
+    publish(jwk);
+    const request = await handSign(URL_, agent(), key, { keyid: await thumbprint(jwk) });
+    expect(await resolveSignatureState(request, env)).toBe(SIG_VALID);
+  });
+
   it("an Ed25519 key is found among non-Ed25519 entries", async () => {
     const key = await keyPair();
     const a = agent();
