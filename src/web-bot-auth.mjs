@@ -237,10 +237,13 @@ export async function resolveSignatureState(request, env) {
     if (keys.length === 0) return SIG_UNSIGNED;
 
     // verifierFromJWK names each key by its JWK thumbprint, which is what a
-    // keyid must be. A key it cannot import is skipped.
+    // keyid must be. An x that is not 32 bytes of base64url is skipped before
+    // the import, which is the slow step; the import ignores ASCII white space
+    // and takes + and / too, so the test does the same.
     let verifier = null;
     for (const jwk of keys) {
       if (jwk?.kty !== "OKP" || jwk?.crv !== "Ed25519" || typeof jwk?.x !== "string") continue;
+      if (!/^[\w+/-]{43}=?$/.test(jwk.x.replace(/[\t\n\f\r ]/g, ""))) continue;
       const v = await verifierFromJWK({ kty: jwk.kty, crv: jwk.crv, x: jwk.x }).catch(() => null);
       if (v?.keyid === keyId) { verifier = v; break; }
     }

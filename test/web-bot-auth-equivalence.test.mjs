@@ -104,6 +104,26 @@ describe("web-bot-auth equivalence: key resolution", () => {
     expect(await resolveSignatureState(await handSign(URL_, a, key), env)).toBe(SIG_VALID);
   });
 
+  it("only an x that can hold 32 bytes is imported, and the right key is still found", async () => {
+    const key = await keyPair();
+    const a = agent();
+    const xs = ["", "AA", `!${key.pub.x.slice(1)}`, `${key.pub.x}==`, `${key.pub.x}A`];
+    publish(...xs.map((x) => ({ ...key.pub, x })), key.pub);
+    const imports = vi.spyOn(crypto.subtle, "importKey");
+    expect(await resolveSignatureState(await handSign(URL_, a, key), env)).toBe(SIG_VALID);
+    expect(imports).toHaveBeenCalledTimes(1);
+  });
+
+  it("a key whose x is padded or holds white space is still used", async () => {
+    const key = await keyPair();
+    for (const x of [`${key.pub.x}=`, `${key.pub.x} `, ` ${key.pub.x.slice(0, 9)} ${key.pub.x.slice(9)}`]) {
+      const jwk = { ...key.pub, x };
+      publish(jwk);
+      const request = await handSign(URL_, agent(), key, { keyid: await thumbprint(jwk) });
+      expect(await resolveSignatureState(request, env)).toBe(SIG_VALID);
+    }
+  });
+
   it("an Ed25519 key is found among non-Ed25519 entries", async () => {
     const key = await keyPair();
     const a = agent();
