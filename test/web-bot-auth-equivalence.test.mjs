@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { handSign, keyPair } from "./helpers/hand-sign.mjs";
+import { handSign, keyPair, thumbprint } from "./helpers/hand-sign.mjs";
 import {
   resolveSignatureState,
   SIG_INVALID,
@@ -74,6 +74,11 @@ describe("web-bot-auth equivalence: the four states", () => {
   it("unknown-key: the directory answers without this key", async () => {
     const other = await keyPair();
     expect((await state({}, { published: [other.pub] })).result).toBe(SIG_UNKNOWN_KEY);
+  });
+
+  it("unknown-key: the directory lists the key in a form that cannot be imported", async () => {
+    const bad = { kty: "OKP", crv: "Ed25519", x: "AA" };
+    expect((await state({ keyid: await thumbprint(bad) }, { published: [bad] })).result).toBe(SIG_UNKNOWN_KEY);
   });
 
   it("unsigned, with no fetch: no Signature-Agent header", async () => {

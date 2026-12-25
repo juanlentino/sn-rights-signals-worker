@@ -1,7 +1,6 @@
 import { sign } from "web-bot-auth";
 import { signerFromJWK } from "web-bot-auth/crypto";
-const helpers = { WEBCRYPTO_SHA256: (b) => crypto.subtle.digest("SHA-256", b), BASE64URL_DECODE: (b) => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "") };
-import { jwkThumbprint } from "jsonwebkey-thumbprint";
+import { thumbprint as jwkThumbprint } from "./hand-sign.mjs";
 
 /**
  * Generate a keypair, sign a request with it, and return the request together
@@ -16,7 +15,7 @@ export async function signWithFixture(url, agent = "https://signature-agent.test
   const publicJwk = await crypto.subtle.exportKey("jwk", pair.publicKey);
   const privateJwk = await crypto.subtle.exportKey("jwk", pair.privateKey);
   const pub = { kty: publicJwk.kty, crv: publicJwk.crv, x: publicJwk.x };
-  const thumbprint = await jwkThumbprint(pub, helpers.WEBCRYPTO_SHA256, helpers.BASE64URL_DECODE);
+  const thumbprint = await jwkThumbprint(pub);
 
   const created = new Date();
   const expires = new Date(created.getTime() + 300_000);
