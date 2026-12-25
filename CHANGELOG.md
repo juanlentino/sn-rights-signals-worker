@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## 1.41.1 - 2026-12-24
+
+### Fixed
+- **The WebMCP bridge finds the tool-registration object where current Chrome keeps it.** Chrome moved it from `navigator.modelContext` to `document.modelContext` and removed the old address in 152, so the bridge registered nothing from that version on. It now looks at `document.modelContext`, then `navigator.modelContext`, then `window.agent`. A browser without WebMCP still registers nothing. The bridge's bytes change, so its `integrity` hash changes on every page that carries the tag. Tests: `test/webmcp-bridge-client.test.mjs` adds a case for a window that has only `document.modelContext`, also run on the composed source; red without the change.
+
+### Changed
+- **The Web Bot Auth check uses the key id `web-bot-auth` already computes.** The Worker's own thumbprint code and the direct `jsonwebkey-thumbprint` dependency are gone; `web-bot-auth` stays at 0.2.0. One verdict differs: a `keyid` that matches a directory key which cannot be imported is recorded as `unknown-key`, not `invalid`.
+
+### Removed
+- Two functions with no caller in the Worker (`appendLicenseOnly`, `strippedForwardUrl`) and two re-exports. Nothing served changes.
+- The `postcss` override. vite asks for a newer `postcss` itself; the lockfile moves `postcss` to 8.5.35 and `source-map-js` to 1.3.0, both test tooling.
+
 ## 1.41.0 - 2026-12-22
 
 ### Changed
