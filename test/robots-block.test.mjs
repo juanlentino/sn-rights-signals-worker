@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appendLicenseOnly, fullRobotsTxt, originTail, OWNED_ROBOTS_HEADER } from "../src/robots-block.mjs";
+import { fullRobotsTxt, originTail, OWNED_ROBOTS_HEADER } from "../src/robots-block.mjs";
 
 // Wired into robots.mjs as of 2026-07-23 (the owner disabled Cloudflare's
 // "Managed robots.txt" toggle, making full ownership safe — see robots.mjs).
@@ -62,12 +62,6 @@ describe("fullRobotsTxt", () => {
   });
 });
 
-describe("appendLicenseOnly", () => {
-  it("touches nothing but appends the License: line", () => {
-    const raw = "# Cloudflare's own block\n\nContent-Signal: search=yes,ai-train=no,use=reference\n";
-    expect(appendLicenseOnly(raw)).toBe(`${raw.trimEnd()}\nLicense: https://juanlentino.com/license.xml\n`);
-  });
-});
 describe("Sitemap pointer guarantee (v1.6.1)", () => {
   it("appends the Sitemap line when no source provides one (the live regression: a physical origin robots.txt bypasses WordPress's pointer)", () => {
     const out = fullRobotsTxt("Disallow: /tools/");

@@ -2,13 +2,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import TAXONOMY from "../src/machine-reader-taxonomy.json";
 import { validateEntries, TAXONOMY_VERSION, ipRangesUrlFor } from "../src/taxonomy.mjs";
 import {
-  ipInCidr,
   parseRanges,
   ensureVendorRanges,
   vendorVerified,
   _resetVendorRangesForTests,
   _setVendorRangesCacheForTests,
 } from "../src/vendor-ranges.mjs";
+import { ipInCidr } from "../src/cidr.mjs";
 import { observeMachineReader, buildQuery } from "../src/machine-readers.mjs";
 
 // Taxonomy 1.6.0: a vendor that publishes its crawler's IP ranges gets

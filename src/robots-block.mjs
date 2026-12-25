@@ -90,8 +90,8 @@ export const OWNED_ROBOTS_HEADER = composeHeader([]);
 // The marker Cloudflare's OWN managed block ends with, live as of
 // 2026-07-23. Defensive only: strips a leftover Cloudflare block out of the
 // origin fetch in case the dashboard toggle is ever re-enabled by mistake
-// (see robots.mjs for why that alone wouldn't be sufficient — revert to
-// appendLicenseOnly if that ever happens).
+// (see robots.mjs for why that alone wouldn't be sufficient, and for what to
+// restore if that ever happens).
 const CLOUDFLARE_END_MARKER = "# END Cloudflare Managed Content";
 
 export function originTail(fetchedText) {
@@ -152,10 +152,4 @@ export function fullRobotsTxt(originTailText) {
   const composed = `${composeHeader(hoisted)}${tail}\n\nLicense: ${LICENSE_URL}\n`;
   if (composed.includes("Sitemap:")) return composed;
   return `${composed}Sitemap: ${SITEMAP_URL}\n`;
-}
-
-// Kept for reference (git history, v1.1.1) as the documented revert path if
-// Cloudflare's wrap ever comes back into play — not currently called.
-export function appendLicenseOnly(fetchedText) {
-  return `${fetchedText.trimEnd()}\nLicense: ${LICENSE_URL}\n`;
 }

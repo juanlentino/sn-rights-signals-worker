@@ -30,14 +30,10 @@ const SKIP_KEYS = new Set([
 const SKIP_PATH = /^\/(?:wp-|xmlrpc\.php|_sn\/|sn-login(?:\/|$))/;
 const HAS_EXTENSION = /\.[^/]*$/;
 
-/** The URL the page passthrough should fetch, or null to forward the request as it came. */
-export function strippedForwardUrl(request) {
-  return stripMarketing(request)?.url ?? null;
-}
-
 /**
- * null, or { url, removed }: `url` is the request's URL without marketing
- * params, `removed` the stripped pairs joined by "&", in order and as sent.
+ * null to forward the request as it came, or { url, removed }: `url` is the
+ * request's URL without marketing params, `removed` the stripped pairs joined by
+ * "&", in order and as sent.
  */
 export function stripMarketing(request) {
   if (request.method !== "GET" && request.method !== "HEAD") return null;

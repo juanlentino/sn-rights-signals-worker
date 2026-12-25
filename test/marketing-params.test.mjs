@@ -1,15 +1,15 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import worker from "../src/index.mjs";
-import { strippedForwardUrl, withRestoredParams } from "../src/marketing-params.mjs";
+import { stripMarketing, withRestoredParams } from "../src/marketing-params.mjs";
 
 // 1.31.0: marketing params are removed from the URL the page passthrough
 // fetches, so a tracked copy (?utm_source=rss, a share link, an ad click) reads
 // the one cached page instead of being its own edge entry and a PHP miss.
 const BASE = "https://juanlentino.com";
 const req = (path, init = {}) => new Request(`${BASE}${path}`, init);
-const strip = (path, init) => strippedForwardUrl(req(path, init));
+const strip = (path, init) => stripMarketing(req(path, init))?.url ?? null;
 
-describe("strippedForwardUrl: what is removed", () => {
+describe("stripMarketing: what is removed", () => {
   it("drops every utm_* and the named click ids", () => {
     expect(strip("/notes/x/?utm_source=rss&utm_medium=feed")).toBe(`${BASE}/notes/x/`);
     expect(strip("/?utm_anything=1")).toBe(`${BASE}/`);
@@ -82,7 +82,7 @@ describe("withRestoredParams: an origin redirect keeps the tags", () => {
   });
 });
 
-describe("strippedForwardUrl: what is never touched", () => {
+describe("stripMarketing: what is never touched", () => {
   it("only GET and HEAD", () => {
     expect(strip("/?utm_source=x", { method: "HEAD" })).toBe(`${BASE}/`);
     expect(strip("/?utm_source=x", { method: "POST", body: "a" })).toBe(null);
