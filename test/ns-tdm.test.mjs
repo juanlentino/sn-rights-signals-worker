@@ -8,7 +8,7 @@ import { WEBMCP_SCRIPT_TAG } from "../src/webmcp-bridge.mjs";
 afterEach(() => vi.unstubAllGlobals());
 
 // Walk the emitted ODRL document and collect every term of the namespace that
-// actually appears in it, by its full address — as a key, as a value, anywhere.
+// actually appears in it, by its full address: as a key, as a value, anywhere.
 //
 // THIS IS THE POINT OF THE FILE. The obvious way to audit the vocabulary is to
 // grep the source for the terms, and that MISSES search, ai-input and

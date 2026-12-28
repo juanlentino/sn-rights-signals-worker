@@ -4,7 +4,7 @@ import { STYLES } from "./tdm-policy-page.mjs";
 import { CONTACT_URL, RIGHTSHOLDER, TDM_POLICY_URL } from "./constants.mjs";
 import { WEBMCP_SCRIPT_TAG } from "./webmcp-bridge.mjs";
 
-// GET /ns/tdm — the vocabulary document for our own terms (`sn:` for short).
+// GET /ns/tdm: the vocabulary document for our own terms (`sn:` for short).
 //
 // Negotiated exactly like /tdm-policy/ (HTML by default, JSON-LD on an explicit
 // ask, `Vary: Accept` on both), because the two documents are read by the same

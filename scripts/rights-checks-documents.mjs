@@ -297,7 +297,7 @@ export function documentChecks(a, check, bridgeSri) {
         }
       };
       visit(JSON.parse(a.policyOdrl.body));
-      if (emitted.size < 8) throw new Error(`only ${emitted.size} local terms found — the walk is vacuous`);
+      if (emitted.size < 8) throw new Error(`only ${emitted.size} local terms found: the walk is vacuous`);
       const graph = JSON.parse(a.nsTdmJson.body)["@graph"] || [];
       const defined = new Set(graph.map((n) => String(n["@id"]).replace(/^sn:/, "")));
       const missing = [...emitted].filter((t) => !defined.has(t));
