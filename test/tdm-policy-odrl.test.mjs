@@ -1,13 +1,15 @@
 import { describe, expect, it, vi, afterEach } from "vitest";
 import worker from "../src/index.mjs";
 import { prefersOdrl } from "../src/index.mjs";
-import { tdmPolicyOdrl, tdmPolicyOdrlResponse } from "../src/tdm-policy-odrl.mjs";
-import { POLICY_STATUS, POLICY_VERSION } from "../src/constants.mjs";
+import { SN_TDM_NS, tdmPolicyOdrl, tdmPolicyOdrlResponse } from "../src/tdm-policy-odrl.mjs";
+import { POLICY_DATE, POLICY_STATUS, POLICY_VERSION } from "../src/constants.mjs";
+import { expandOdrl } from "./helpers/expand-odrl.mjs";
+import EXPANDED from "./fixtures/tdm-policy-odrl.expanded.json";
 
 const doc = tdmPolicyOdrl();
 const rules = doc.permission;
-const purposeOf = (p) => p.constraint[0]["odrl:rightOperand"];
-const ruleFor = (token) => rules.find((p) => purposeOf(p) === `sn:${token}`);
+const purposeOf = (p) => p.constraint[0].rightOperand?.["@id"];
+const ruleFor = (token) => rules.find((p) => purposeOf(p) === `${SN_TDM_NS}${token}`);
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -18,7 +20,8 @@ describe("the ODRL / TDMRep representation of /tdm-policy/", () => {
     // Versioned like Springer's (.../tdmrep-policy/1): a licensee accepted a
     // specific document and it must stay identifiable after the terms move on.
     expect(doc.uid).toBe(`https://juanlentino.com/tdm-policy/${POLICY_VERSION}`);
-    expect(doc["@context"][0]).toBe("http://www.w3.org/ns/odrl.jsonld");
+    // TDMRep 7.1.1: exactly these two, so nothing local is declared here.
+    expect(doc["@context"]).toEqual(["http://www.w3.org/ns/odrl.jsonld", "http://www.w3.org/ns/tdmrep.jsonld"]);
   });
 
   it("names an assigner a machine can contact", () => {
@@ -41,7 +44,7 @@ describe("the ODRL / TDMRep representation of /tdm-policy/", () => {
     expect(rule.duty).toHaveLength(1);
     expect(rule.duty[0].action).toBe("attribute");
     expect(rule.duty[0].attributedParty["vcard:fn"]).toBe("Juan Lentino");
-    expect(rule.duty[0]["sn:conditions"]).toBe("https://juanlentino.com/tdm-policy/#grant");
+    expect(rule.duty[0][`${SN_TDM_NS}conditions`]).toBe("https://juanlentino.com/tdm-policy/#grant");
   });
 
   it("models no consequence — a failed condition precedent has no cure", () => {
@@ -53,20 +56,55 @@ describe("the ODRL / TDMRep representation of /tdm-policy/", () => {
   it("namespaces its local purpose tokens instead of inventing bare ones", () => {
     // The use=reference lesson: a local term beside standard ones must be
     // resolvable to a documented URI, not passed off as vocabulary.
-    expect(doc["@context"][2].sn).toBe("https://juanlentino.com/ns/tdm#");
-    for (const rule of rules) expect(purposeOf(rule)).toMatch(/^sn:/);
+    expect(SN_TDM_NS).toBe("https://juanlentino.com/ns/tdm#");
+    for (const rule of rules) expect(purposeOf(rule)).toMatch(/^https:\/\/juanlentino\.com\/ns\/tdm#[a-z-]+$/);
   });
 
   it("carries the draft status into the machine document too", () => {
-    expect(doc["sn:status"]).toBe(POLICY_STATUS);
-    expect(doc["sn:version"]).toBe(POLICY_VERSION);
-    if (POLICY_STATUS === "draft") expect(doc["sn:note"]).toMatch(/DRAFT/);
+    expect(doc[`${SN_TDM_NS}status`]).toBe(POLICY_STATUS);
+    expect(doc[`${SN_TDM_NS}version`]).toBe(POLICY_VERSION);
   });
 
   it("serves ld+json with Vary: Accept", () => {
     const res = tdmPolicyOdrlResponse();
     expect(res.headers.get("content-type")).toContain("application/ld+json");
     expect(res.headers.get("vary")).toBe("Accept");
+  });
+});
+
+// The two contexts decide what each name in the document means. A name neither of
+// them defines resolves to a wrong address or to nothing, and the JSON looks the
+// same either way, so the resolved form is what is pinned here.
+describe("what the ODRL document resolves to", () => {
+  const expanded = expandOdrl(doc);
+  const ns = (t) => `https://juanlentino.com/ns/tdm#${t}`;
+  const odrl = (t) => `http://www.w3.org/ns/odrl/2/${t}`;
+
+  it("is what a full JSON-LD processor makes of it", () => {
+    const pinned = structuredClone(EXPANDED);
+    // The three values that change with each version of the policy.
+    pinned[0]["@id"] = `https://juanlentino.com/tdm-policy/${POLICY_VERSION}`;
+    pinned[0][ns("version")] = [{ "@value": POLICY_VERSION }];
+    pinned[0][ns("effectiveDate")] = [{ "@value": POLICY_DATE }];
+    expect(expanded).toEqual(pinned);
+  });
+
+  it("uses the TDMRep action and ODRL's own constraint terms", () => {
+    const permissions = expanded[0][odrl("permission")];
+    expect(permissions).toHaveLength(3);
+    for (const p of permissions) {
+      expect(p[odrl("action")]).toEqual([{ "@id": "http://www.w3.org/ns/tdmrep#mine" }]);
+      const [c] = p[odrl("constraint")];
+      expect(c[odrl("leftOperand")]).toEqual([{ "@id": odrl("purpose") }]);
+      expect(c[odrl("operator")]).toEqual([{ "@id": odrl("eq") }]);
+    }
+    expect(permissions.map((p) => p[odrl("constraint")][0][odrl("rightOperand")][0]["@id"])).toEqual(
+      ["search", "ai-input", "ai-train"].map(ns),
+    );
+  });
+
+  it("carries no note", () => {
+    expect(JSON.stringify(doc)).not.toContain("note");
   });
 });
 

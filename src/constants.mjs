@@ -86,8 +86,10 @@ export const TDM_RESERVATION_HEADERS = {
 // the content fetch, so a crawler learns the license URL without knowing to
 // look for /license.xml. APPENDED, never set: WordPress emits its own Link
 // headers (REST discovery, shortlink) and replacing them would break API
-// autodiscovery.
-export const LICENSE_LINK_HEADER = `<${LICENSE_URL}>; rel="license"`;
+// autodiscovery. RSL 1.0 (4.5) names the type of the target as
+// application/rsl+xml; the file itself is served as application/xml.
+export const LICENSE_LINK_TYPE = "application/rsl+xml";
+export const LICENSE_LINK_HEADER = `<${LICENSE_URL}>; rel="license"; type="${LICENSE_LINK_TYPE}"`;
 
 // Raw HTML fragment, reused verbatim by the generic <head> injector (for
 // WordPress-rendered pages) and by the Worker-synthesized /tdm-policy/ page

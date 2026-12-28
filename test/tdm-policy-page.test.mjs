@@ -12,6 +12,10 @@ import { WEBMCP_SCRIPT_TAG } from "../src/webmcp-bridge.mjs";
 describe("tdmPolicyHtml", () => {
   const html = tdmPolicyHtml();
 
+  it("types its license link as RSL (RSL 1.0, 4.6.1)", () => {
+    expect(tdmPolicyHtml()).toContain('<link rel="license" type="application/rsl+xml" href="https://juanlentino.com/license.xml">');
+  });
+
   it("renders every declared section, with a matching contents entry", () => {
     for (const s of POLICY_SECTIONS) {
       expect(html).toContain(`<section id="${s.id}">`);

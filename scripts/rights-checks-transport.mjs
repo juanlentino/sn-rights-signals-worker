@@ -9,6 +9,7 @@
 // only ever catch a typo; it cannot catch the realistic failure, which is a
 // partial deploy where one layer moved and another did not.
 
+import { LICENSE_LINK_HEADER } from "../src/constants.mjs";
 import { NAMED_CRAWLERS, TRAINING_SIGNAL_TOKEN } from "../src/robots-block.mjs";
 
 const CONTENT_SIGNAL_LINE = /^[ \t]*content-signal[ \t]*:[ \t]*(.+?)[ \t\r]*$/gim;
@@ -96,6 +97,7 @@ export function transportChecks(a, check) {
     check('headers: a Link rel="license" entry is present alongside WordPress\'s own', () => {
       const link = header(a.html, "link");
       if (!/rel=("license"|license)/i.test(link)) throw new Error(`no rel="license" in: ${link}`);
+      if (!link.includes(LICENSE_LINK_HEADER)) throw new Error(`the license entry is not typed as RSL: ${link}`);
       // APPEND, not set: WordPress's REST-discovery entry must survive, or API
       // autodiscovery breaks. Its absence means something clobbered the list.
       if (!/api\.w\.org/.test(link)) {

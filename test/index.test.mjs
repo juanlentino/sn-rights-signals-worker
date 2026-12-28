@@ -74,7 +74,7 @@ describe("dispatcher", () => {
     it("advertises the license with a registered RFC 8288 rel", async () => {
       stubOrigin("<html><head></head><body>hi</body></html>", { "content-type": "text/html" });
       const res = await worker.fetch(new Request("https://juanlentino.com/notes/some-post/"), {});
-      expect(res.headers.get("link")).toContain('<https://juanlentino.com/license.xml>; rel="license"');
+      expect(res.headers.get("link")).toBe('<https://juanlentino.com/license.xml>; rel="license"; type="application/rsl+xml"');
     });
 
     it("APPENDS Link rather than replacing the origin's own Link headers", async () => {

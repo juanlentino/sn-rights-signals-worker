@@ -1,5 +1,6 @@
 import {
   CONTACT_URL,
+  LICENSE_LINK_TYPE,
   LICENSE_URL,
   POLICY_DATE,
   POLICY_STATUS,
@@ -144,7 +145,7 @@ export function tdmPolicyHtml() {
 <title>${POLICY_TITLE} — juanlentino.com</title>
 <meta name="description" content="${POLICY_DESCRIPTION}">
 <link rel="canonical" href="${TDM_POLICY_URL}">
-<link rel="license" href="${LICENSE_URL}">
+<link rel="license" type="${LICENSE_LINK_TYPE}" href="${LICENSE_URL}">
 ${TDM_META_TAGS}
 <meta name="tdm-policy-version" content="${POLICY_VERSION}">
 <meta name="tdm-policy-status" content="${POLICY_STATUS}">
