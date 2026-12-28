@@ -123,7 +123,7 @@ export function tdmPolicyHtml({ permanent = false } = {}) {
   const canonical = permanent ? `${TDM_POLICY_URL}${POLICY_VERSION}` : TDM_POLICY_URL;
   const bridge = permanent
     ? ""
-    : `<!-- This page only ever renders as HTML; there is no negotiated JSON form to keep tag-free. -->\n${WEBMCP_SCRIPT_TAG}\n`;
+    : `<!-- The WebMCP bridge script; the JSON and Markdown forms of this page do not carry it. -->\n${WEBMCP_SCRIPT_TAG}\n`;
   const label = POLICY_STATUS === "draft" ? "Draft" : "In force";
   return `<!doctype html>
 <!--

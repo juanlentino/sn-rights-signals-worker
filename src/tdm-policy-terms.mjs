@@ -372,7 +372,7 @@ differed from 1.2.</p>
 <a href="${ROBOTS_URL}">robots.txt</a> and lists it in <a href="#pointers">&sect;5</a>, gives
 versions 1.3 and 1.4 addresses of their own, corrects the note on <code>use=reference</code> above,
 names the type of the link to <a href="${LICENSE_URL}">license.xml</a>, and writes the
-machine-readable policy in the form the
+machine-readable policy with the two contexts, the profile and the action the
 <a href="https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/">TDMRep report</a>
 requires. No term in <a href="#reservation">&sect;1</a>, <a href="#grant">&sect;2</a> or
 <a href="#unconditional">&sect;3</a> changed.</p>

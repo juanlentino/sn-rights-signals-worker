@@ -51,7 +51,7 @@ describe("permanent policy addresses", () => {
   });
 
   it("the version in force has the text of the main page", async () => {
-    const strip = (s) => s.replace(/<link rel="canonical"[^>]*>/, "").replace(/<!-- This page only[^\n]*\n<script[^>]*><\/script>\n/, "");
+    const strip = (s) => s.replace(/<link rel="canonical"[^>]*>/, "").replace(/<!-- The WebMCP bridge script;[^\n]*\n<script[^>]*><\/script>\n/, "");
     expect(strip(await text(`/tdm-policy/${POLICY_VERSION}`))).toBe(strip(tdmPolicyHtml()));
     expect(await text(`/tdm-policy/${POLICY_VERSION}`, LD)).toBe(await text("/tdm-policy/", LD));
   });
