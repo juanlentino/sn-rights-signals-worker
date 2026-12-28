@@ -136,7 +136,8 @@ describe("tdmPolicyHtml", () => {
   });
 
   it("marks use=reference as non-normative where a human reader will meet it", () => {
-    expect(html).toMatch(/not part of the Cloudflare Content Signals vocabulary/i);
+    expect(html).not.toMatch(/not part of the Cloudflare Content Signals vocabulary/i);
+    expect(html).toMatch(/Cloudflare documents a\s+<code>use<\/code> field/);
     expect(html).toMatch(/not load-bearing/i);
   });
 
@@ -148,5 +149,27 @@ describe("tdmPolicyHtml", () => {
   it("the policy HTML carries the WebMCP tag exactly once", () => {
     expect(html.split('src="https://juanlentino.com/webmcp/bridge.js"').length).toBe(2);
     expect(html.split(WEBMCP_SCRIPT_TAG).length).toBe(2);
+  });
+});
+
+describe("version 1.4 (1.42.0)", () => {
+  const html = tdmPolicyHtml();
+  const section = (id) => POLICY_SECTIONS.find((s) => s.id === id).html;
+
+  it("is version 1.4, dated 2026-12-28, and says what it changes", () => {
+    expect(html).toContain("Version 1.4 &middot; 2026-12-28");
+    expect(section("notes")).toMatch(/<strong>Version 1\.4\.<\/strong>[\s\S]*No term in[\s\S]*#reservation[\s\S]*#grant[\s\S]*#unconditional[\s\S]*changed\./);
+  });
+
+  it("section 5 lists the training group, the typed link and the permanent addresses", () => {
+    const five = section("pointers");
+    expect(five).toContain("<code>User-Agent: __usage_ai-training</code>");
+    expect(five).toContain('rel="license"; type="application/rsl+xml"');
+    for (const v of ["1.3", "1.4"]) expect(five).toContain(`<a href="https://juanlentino.com/tdm-policy/${v}">`);
+  });
+
+  it("points 1.1 and 1.2 at their ledger records", () => {
+    const ledger = "https://github.com/juanlentino/signal-and-noise-provenance/blob/main/rights-signals/tdm-policy";
+    for (const r of ["v2", "v3", "v8"]) expect(section("notes")).toContain(`<a href="${ledger}/${r}.json">${r}</a>`);
   });
 });

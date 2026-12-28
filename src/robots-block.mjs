@@ -23,8 +23,10 @@ export const NAMED_CRAWLERS = [
 // a USE, not a crawler, so it stays out of NAMED_CRAWLERS, and the crawler-list
 // sync skips it. Its group carries no Content-Signal: the file has exactly one.
 export const TRAINING_SIGNAL_TOKEN = "__usage_ai-training";
+export const TRAINING_SIGNAL_DRAFT_URL =
+  "https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.txt";
 const TRAINING_SIGNAL_GROUP = `# Shared AI training signal, from an individual IETF draft (work in progress):
-# https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.txt
+# ${TRAINING_SIGNAL_DRAFT_URL}
 # It states a preference about training, not a rule about crawling. The
 # conditional training license in section 2 of the policy still stands for a
 # party that accepts it: ${TDM_POLICY_URL}#grant

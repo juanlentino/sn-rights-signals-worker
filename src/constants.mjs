@@ -20,9 +20,22 @@ export const RIGHTSHOLDER = "Juan Lentino";
 // "draft" the page renders its review banner; flipping it to "final" is the one
 // edit that promotes the document, and the check script asserts the page and
 // this constant agree.
-export const POLICY_VERSION = "1.3";
-export const POLICY_DATE = "2026-09-19";
+export const POLICY_VERSION = "1.4";
+export const POLICY_DATE = "2026-12-28";
 export const POLICY_STATUS = "published";
+
+// 1.42.0: the versions that answer at an address of their own,
+// /tdm-policy/<version>, oldest first, the one in force last. A new
+// POLICY_VERSION is added here, and the version it replaces needs a fixed copy
+// in tdm-policy-versions.mjs; test/tdm-policy-versions.test.mjs holds both.
+export const PERMANENT_POLICY_VERSIONS = ["1.3", "1.4"];
+
+/** "" for the policy page itself, the version for a permanent address, null for any other path. */
+export function policyPathVersion(pathname) {
+  const p = pathname.replace(/\/$/, "");
+  if (p === "/tdm-policy") return "";
+  return PERMANENT_POLICY_VERSIONS.find((v) => p === `/tdm-policy/${v}`) ?? null;
+}
 
 // SUPERSESSION IS THE REASON THIS IS 1.1 AND NOT AN EDIT TO 1.0.
 //

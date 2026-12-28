@@ -128,8 +128,8 @@ export function tdmPolicyOdrl() {
 
 export const TDM_POLICY_ODRL_JSON = JSON.stringify(tdmPolicyOdrl(), null, 2);
 
-export function tdmPolicyOdrlResponse() {
-  return new Response(TDM_POLICY_ODRL_JSON, {
+export function tdmPolicyOdrlResponse(json = TDM_POLICY_ODRL_JSON) {
+  return new Response(json, {
     status: 200,
     headers: {
       "content-type": "application/ld+json; charset=utf-8",

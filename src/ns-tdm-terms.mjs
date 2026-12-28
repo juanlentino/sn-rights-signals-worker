@@ -5,10 +5,10 @@ import { ATTRIBUTION_STANDARD_URL, TDM_POLICY_URL } from "./constants.mjs";
 // the ODRL representation (`sn:` for short; written as full addresses there
 // since policy version 1.4).
 //
-// WHY: the ODRL policy uses terms under https://juanlentino.com/ns/tdm#. JSON-LD does not require a namespace URI to
-// dereference, so nothing was broken — but the URI was published and returned
-// 404, which is a poor look on a site whose entire argument is that claims
-// should be machine-checkable. A namespace you publish should resolve.
+// WHY: the ODRL policy uses terms under https://juanlentino.com/ns/tdm#. JSON-LD
+// does not require a namespace URI to dereference, so nothing was broken — but
+// the URI was published and returned 404, which is a poor look on a site whose
+// entire argument is that claims should be machine-checkable. A namespace you publish should resolve.
 //
 // THE LIST IS AUDITED, NOT MAINTAINED BY HAND. test/ns-tdm.test.mjs walks the
 // emitted ODRL document, collects every local term that actually appears in
