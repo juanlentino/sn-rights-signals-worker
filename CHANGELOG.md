@@ -16,7 +16,7 @@ Policy version 1.4. No term in sections 1, 2 or 3 changed.
 - **`/robots.txt` is sent with `cache-control: public, max-age=3600`** whenever the Worker composes the body, instead of the origin's value; the origin's `Age` and `Expires` are dropped with it. The 5xx, 429 and 3xx passthroughs are unchanged.
 - **The license links are typed `application/rsl+xml`** ([RSL 1.0](https://rslstandard.org/rsl), 4.5 and 4.6.1): the `Link` header on every response and the policy page's link tag. `/license.xml` itself is still served as `application/xml`.
 - **The note on `use=reference`** in `/robots.txt` and in the policy's appendix says that Cloudflare documents a `use` field, with the value `reference`, as an optional extension to Content Signals that it is testing. Nothing here depends on it, and the served value is the same.
-- The live check asserts the training group and the typed license link.
+- The live check asserts the training group and the typed license link, and compares the ODRL duty's conditions and attribution standard with their exact addresses.
 - README: the `echoes` view of the machine-readers endpoint is documented.
 
 ## 1.41.1 - 2026-12-25

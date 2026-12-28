@@ -119,6 +119,8 @@ describe("rights-signal consistency (static)", () => {
     ["license.xml names CC BY as the governing attribution standard", (a) => (a.license.body = a.license.body.replace("<standard>https://juanlentino.com/tdm-policy/</standard>", "<standard>https://creativecommons.org/licenses/by/4.0/</standard>"))],
     ["the policy stops denying that it grants CC BY 4.0", (a) => (a.policy.body = a.policy.body.replace(/This is not a grant of CC BY 4\.0 over this content/i, "This content is available"))],
     ["the ODRL duty loses the incorporated attribution standard", (a) => (a.policyOdrl.body = a.policyOdrl.body.replace(/,\s*"[^"]*tdm#attributionStandard": "[^"]*"/, ""))],
+    ["the ODRL duty names a different attribution standard", (a) => (a.policyOdrl.body = a.policyOdrl.body.replace(/(tdm#attributionStandard": ")[^"]*"/, '$1https://example.com/?u=creativecommons.org"'))],
+    ["the ODRL governing conditions point away from the policy", (a) => (a.policyOdrl.body = a.policyOdrl.body.replace(/(tdm#conditions": ")[^"]*"/, '$1https://example.com/terms"'))],
     ["a new sn: term is emitted with no definition at /ns/tdm", (a) => (a.policyOdrl.body = a.policyOdrl.body.replace('"https://juanlentino.com/ns/tdm#status"', '"https://juanlentino.com/ns/tdm#undocumentedThing": "x",\n  "https://juanlentino.com/ns/tdm#status"'))],
     ["/ns/tdm stops resolving", (a) => { a.nsTdm.body = "not found"; a.nsTdm.headers = new Headers({ "content-type": "text/plain" }); }],
     ["an ODRL purpose appears that robots.txt never declares", (a) => (a.policyOdrl.body = a.policyOdrl.body.replace("tdm#ai-train", "tdm#ai-embed"))],

@@ -7,7 +7,12 @@
 // regression v1.7.0 exists to prevent.
 
 import { childrenNamed, parseXml, textOf } from "./mini-xml.mjs";
-import { POLICY_STATUS, POLICY_VERSION } from "../src/constants.mjs";
+import {
+  ATTRIBUTION_STANDARD_URL,
+  POLICY_STATUS,
+  POLICY_VERSION,
+  TDM_POLICY_URL,
+} from "../src/constants.mjs";
 import { POLICY_SECTIONS } from "../src/tdm-policy-terms.mjs";
 import { SN_TDM_NS } from "../src/tdm-policy-odrl.mjs";
 import { contentSignalLines, header } from "./rights-checks-transport.mjs";
@@ -241,11 +246,11 @@ export function documentChecks(a, check, bridgeSri) {
       const duty = JSON.parse(a.policyOdrl.body)
         .permission.find((p) => purposeOf(p) === "ai-train")
         .duty[0];
-      if (!String(duty[sn("attributionStandard")] || "").includes("creativecommons.org")) {
+      if (duty[sn("attributionStandard")] !== ATTRIBUTION_STANDARD_URL) {
         throw new Error("the ODRL duty does not name the incorporated attribution standard");
       }
-      if (String(duty[sn("conditions")]).includes("creativecommons.org")) {
-        throw new Error("the ODRL governing conditions point at CC BY instead of the policy");
+      if (duty[sn("conditions")] !== `${TDM_POLICY_URL}#grant`) {
+        throw new Error("the ODRL governing conditions do not point at section 2 of the policy");
       }
     }),
 
