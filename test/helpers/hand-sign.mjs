@@ -25,10 +25,16 @@ const nowS = () => Math.floor(Date.now() / 1000);
 /**
  * Sign a GET to `url` as `agent`. Every field is overridable, and `null` drops
  * a parameter, so a test can build exactly the non-conforming input it names.
+ *
+ * `members` sends Signature-Agent as a dictionary ({ g: origin, ... }), and
+ * `covers` names the members the signature covers (RFC 9421, 2.1.2): each is the
+ * component "signature-agent";key="g", whose value is that member alone.
  */
 export async function handSign(url, agent, key, opts = {}) {
   const {
-    components = ["@authority", "signature-agent"],
+    members,
+    covers = members ? Object.keys(members).slice(0, 1) : [],
+    components = members ? ["@authority"] : ["@authority", "signature-agent"],
     created = nowS() - 5,
     expires = nowS() + 300,
     keyid = key.kid,
@@ -38,10 +44,10 @@ export async function handSign(url, agent, key, opts = {}) {
     sendAgent = true,
     signature,
   } = opts;
-  const agentHeader = `"${agent}"`;
+  const agentHeader = members ? Object.entries(members).map(([k, v]) => `${k}="${v}"`).join(", ") : `"${agent}"`;
   const host = new URL(url).host;
   const params = [
-    `(${components.map((c) => `"${c}"`).join(" ")})`,
+    `(${[...components.map((c) => `"${c}"`), ...covers.map((k) => `"signature-agent";key="${k}"`)].join(" ")})`,
     created !== null && `created=${created}`,
     keyid !== null && `keyid="${keyid}"`,
     alg !== null && `alg="${alg}"`,
@@ -52,6 +58,7 @@ export async function handSign(url, agent, key, opts = {}) {
   const input = params[0] + (params.length > 1 ? ";" + params.slice(1).join(";") : "");
   const value = { "@authority": host, "@target-uri": url, "signature-agent": agentHeader };
   const lines = components.map((c) => `"${c}": ${value[c]}`);
+  for (const k of covers) lines.push(`"signature-agent";key="${k}": "${members[k]}"`);
   lines.push(`"@signature-params": ${input}`);
   const sig = await crypto.subtle.sign("Ed25519", key.privateKey, new TextEncoder().encode(lines.join("\n")));
   const headers = {

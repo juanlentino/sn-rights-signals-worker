@@ -17,7 +17,7 @@
  * @since 1.19.0
  */
 
-import { verify } from "web-bot-auth";
+import { parseSignatureAgentHeader, verify } from "web-bot-auth";
 import { verifierFromJWK } from "web-bot-auth/crypto";
 import { underWebmcpLimit } from "./webmcp-call.mjs";
 
@@ -39,19 +39,47 @@ export function hasWebBotAuthHeaders(request) {
 }
 
 /**
- * The Signature-Agent header is a structured STRING — double-quoted — not a
- * dictionary. Cloudflare's own troubleshooting list names the unquoted form as
- * the most common integration error, so an unquoted value is treated as ABSENT
- * rather than repaired: guessing what a malformed header meant is how a sensor
- * starts reporting things that were never sent.
+ * The URI a Signature-Agent header names, or null. Two forms (1.42.0): a
+ * structured STRING, "https://agent.example", and a DICTIONARY whose members
+ * are strings, g="https://agent.example". Cloudflare's own troubleshooting list
+ * names the unquoted form as the most common integration error, so an unquoted
+ * or malformed value is treated as ABSENT rather than repaired: guessing what a
+ * malformed header meant is how a sensor starts reporting things that were
+ * never sent.
+ *
+ * Of several members, the one the signature covers is used, or none. A member
+ * with another discovery type (jwks_uri, cimd) is absent too: this module reads
+ * only the key directory at its fixed well-known path.
  */
-export function signatureAgentOrigin(request) {
-  const raw = request.headers.get("signature-agent");
+function signatureAgentUri(request) {
+  const raw = (request.headers.get("signature-agent") || "").trim();
+  if (raw.startsWith('"')) return /^"([^"]+)"$/.exec(raw)?.[1] ?? null;
   if (!raw) return null;
-  const m = /^"([^"]+)"$/.exec(raw.trim());
-  if (!m) return null;
   try {
-    const url = new URL(m[1]);
+    const { entries } = parseSignatureAgentHeader(raw);
+    const key = entries.length === 1 ? entries[0].label : coveredAgentKey(request.headers.get("signature-input"));
+    const entry = entries.find((e) => e.label === key);
+    return entry?.type === "directory" ? entry.uri : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * The one Signature-Agent member named in the covered components, else null. A
+ * component opens its list or follows a space; a parameter value follows "=".
+ */
+function coveredAgentKey(signatureInput) {
+  const keys = new Set([...(signatureInput || "").matchAll(/[( ]"signature-agent";key="([^"]+)"/g)].map((m) => m[1]));
+  return keys.size === 1 ? [...keys][0] : null;
+}
+
+/** The origin whose key directory is asked: https on a public hostname, whichever form named it. */
+export function signatureAgentOrigin(request) {
+  const uri = signatureAgentUri(request);
+  if (!uri) return null;
+  try {
+    const url = new URL(uri);
     return url.protocol === "https:" && isPublicHostname(url.hostname) ? url.origin : null;
   } catch {
     return null;
@@ -257,12 +285,13 @@ export async function resolveSignatureState(request, env) {
       // finite value. 0.2.0 also requires `alg`, a matching algorithm, bare
       // @authority or @target-uri covered, Signature-Agent covered when
       // sent, and a canonical nonce; those have no switch, and fail here.
-      await verify(request, {
+      const verified = await verify(request, {
         resolver: async () => verifier,
         algorithms: ["ed25519"],
         maxAge: Number.MAX_SAFE_INTEGER,
       });
-      return SIG_VALID;
+      // The member that was verified is the one whose directory was asked.
+      return new URL(verified.signatureAgent.uri).origin === origin ? SIG_VALID : SIG_INVALID;
     } catch {
       // verify() throws on a bad signature, an expired `expires`, or a
       // component mismatch. All three are the same finding: it signed, and the
