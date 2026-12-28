@@ -319,7 +319,7 @@ export function documentChecks(a, check, bridgeSri) {
         line
           .split(",")
           .map((p) => p.trim().split("=")[0])
-          .filter((t) => t && t !== "use"), // use= is the non-normative local extension
+          .filter((t) => t && t !== "use"), // use= is the non-normative optional extension
       );
       const purposes = new Set(
         JSON.parse(a.policyOdrl.body).permission.map((p) =>

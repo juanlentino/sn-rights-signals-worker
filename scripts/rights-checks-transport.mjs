@@ -9,7 +9,7 @@
 // only ever catch a typo; it cannot catch the realistic failure, which is a
 // partial deploy where one layer moved and another did not.
 
-import { NAMED_CRAWLERS } from "../src/robots-block.mjs";
+import { NAMED_CRAWLERS, TRAINING_SIGNAL_TOKEN } from "../src/robots-block.mjs";
 
 const CONTENT_SIGNAL_LINE = /^[ \t]*content-signal[ \t]*:[ \t]*(.+?)[ \t\r]*$/gim;
 
@@ -140,13 +140,19 @@ export function transportChecks(a, check) {
       if (missing.length) throw new Error(`no Disallow for: ${missing.join(", ")}`);
     }),
 
-    check("robots.txt: use=reference is marked as a non-normative local extension", () => {
-      // Issue 3. The term is kept, but a reader must never be able to mistake
-      // it for part of the Content Signals vocabulary.
+    check("robots.txt: the shared AI training group is present and disallows everything", () => {
+      const re = new RegExp(`^User-Agent: ${TRAINING_SIGNAL_TOKEN}\\r?\\nDisallow: /\\r?$`, "gm");
+      const n = (String(a.robots.body).match(re) || []).length;
+      if (n !== 1) throw new Error(`found ${n} groups, want exactly 1`);
+    }),
+
+    check("robots.txt: use=reference is marked as a non-normative optional extension", () => {
+      // The term is an optional extension Cloudflare is testing. The file must
+      // say that nothing here depends on it.
       const body = String(a.robots.body);
       const [line] = contentSignalLines(body);
       if (!line || !line.includes("use=")) return; // term dropped; nothing to disclaim
-      if (!/NON-NORMATIVE LOCAL EXTENSION: use=reference/.test(body)) {
+      if (!/NON-NORMATIVE OPTIONAL EXTENSION: use=reference/.test(body)) {
         throw new Error("use= is published with no non-normative extension notice");
       }
       if (!/NOT load-bearing/.test(body)) {

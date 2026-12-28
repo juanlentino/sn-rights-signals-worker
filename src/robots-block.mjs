@@ -19,6 +19,18 @@ export const NAMED_CRAWLERS = [
   "meta-externalagent",
 ];
 
+// 1.42.0: the shared "AI training" signal of an individual IETF draft. It names
+// a USE, not a crawler, so it stays out of NAMED_CRAWLERS, and the crawler-list
+// sync skips it. Its group carries no Content-Signal: the file has exactly one.
+export const TRAINING_SIGNAL_TOKEN = "__usage_ai-training";
+const TRAINING_SIGNAL_GROUP = `# Shared AI training signal, from an individual IETF draft (work in progress):
+# https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.txt
+# It states a preference about training, not a rule about crawling. The
+# conditional training license in section 2 of the policy still stands for a
+# party that accepts it: ${TDM_POLICY_URL}#grant
+User-Agent: ${TRAINING_SIGNAL_TOKEN}
+Disallow: /`;
+
 const CRAWLER_BLOCKS = NAMED_CRAWLERS.map((name) => `User-agent: ${name}\nDisallow: /`).join("\n\n");
 
 const ROBOTS_PREAMBLE = `# As a condition of accessing this website, you agree to abide by the following
@@ -47,13 +59,13 @@ const ROBOTS_PREAMBLE = `# As a condition of accessing this website, you agree t
 # AND RELATED RIGHTS IN THE DIGITAL SINGLE MARKET.
 
 # ---------------------------------------------------------------------------
-# NON-NORMATIVE LOCAL EXTENSION: use=reference
+# NON-NORMATIVE OPTIONAL EXTENSION: use=reference
 #
 # The Content-Signal line below carries a fourth term, "use", after the three
-# standard terms above. "use" is NOT part of the Cloudflare Content Signals
-# vocabulary. It is a locally-defined hint, published by this site only, that
-# content taken under ai-input is expected to be referenced and cited rather
-# than reproduced whole.
+# standard terms above. As of December 2026, Cloudflare documents a "use" field,
+# with the value "reference", as an optional extension to Content Signals that
+# it is testing. On this site it is a hint that content taken under ai-input is
+# expected to be referenced and cited rather than reproduced whole.
 #
 # It is NOT load-bearing. No permission on this site is granted, withheld, or
 # conditioned by it, and a parser that does not recognise "use" loses nothing
@@ -82,7 +94,7 @@ function composeHeader(wildcardRules) {
   const wildcard = wildcardRules.length
     ? `${WILDCARD_GROUP}\n${wildcardRules.join("\n")}`
     : WILDCARD_GROUP;
-  return `${ROBOTS_PREAMBLE}\n\n${wildcard}\n\n${CRAWLER_BLOCKS}\n\n${BLOCK_FOOTER}`;
+  return `${ROBOTS_PREAMBLE}\n\n${wildcard}\n\n${CRAWLER_BLOCKS}\n\n${TRAINING_SIGNAL_GROUP}\n\n${BLOCK_FOOTER}`;
 }
 
 export const OWNED_ROBOTS_HEADER = composeHeader([]);

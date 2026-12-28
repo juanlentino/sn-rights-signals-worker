@@ -143,7 +143,6 @@ describe("robotsResponse: built from a full origin body only", () => {
     const res = await robotsResponse(new Request("https://juanlentino.com/robots.txt"));
     expect(res.headers.get("etag")).toBeNull();
     expect(res.headers.get("last-modified")).toBeNull();
-    expect(res.headers.get("cache-control")).toBe("max-age=60");
     expect(await res.text()).toContain("Disallow: /tools/");
   });
 
@@ -159,5 +158,30 @@ describe("robotsResponse: built from a full origin body only", () => {
     stubFetch(null, { status: 304 });
     const res = await robotsResponse(new Request("https://juanlentino.com/robots.txt"));
     expect(res.status).toBe(304);
+  });
+});
+
+// 1.42.0: one hour on every body this Worker composes, whatever the origin says.
+describe("robotsResponse: cache lifetime", () => {
+  const get = () => robotsResponse(new Request("https://juanlentino.com/robots.txt"));
+
+  it("is one hour from now on the composed file, not the origin's year or age", async () => {
+    stubFetch("Disallow: /tools/\n", { status: 200, headers: { "cache-control": "public, max-age=31536000", age: "31202", expires: "Tue, 28 Dec 2027 00:00:00 GMT" } });
+    const res = await get();
+    expect(res.headers.get("cache-control")).toBe("public, max-age=3600");
+    expect(res.headers.get("age")).toBeNull();
+    expect(res.headers.get("expires")).toBeNull();
+  });
+
+  it("is one hour when the origin has no file", async () => {
+    stubFetch("Not Found", { status: 404, headers: { "cache-control": "public, max-age=31536000" } });
+    expect((await get()).headers.get("cache-control")).toBe("public, max-age=3600");
+  });
+
+  it("stays the origin's own on the passthroughs", async () => {
+    for (const status of [502, 429, 301, 304]) {
+      stubFetch(null, { status, headers: { "cache-control": "max-age=7" } });
+      expect((await get()).headers.get("cache-control"), String(status)).toBe("max-age=7");
+    }
   });
 });

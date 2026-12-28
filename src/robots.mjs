@@ -22,6 +22,12 @@ import { fullRobotsTxt, originTail } from "./robots-block.mjs";
 // a Worker release. A crawler therefore always gets a full 200 here.
 const PARTIAL_OR_CONDITIONAL = ["if-none-match", "if-modified-since", "if-match", "if-unmodified-since", "if-range", "range"];
 
+// 1.42.0: every body composed here is fresh for one hour, whatever the origin's
+// file says, so a change to the rights block is picked up within the hour. The
+// origin's Age and Expires go with its Cache-Control: they describe its copy,
+// and an Age over 3600 would make this one stale on arrival.
+const COMPOSED_CACHE_CONTROL = "public, max-age=3600";
+
 export async function robotsResponse(request) {
   const asked = new Headers(request.headers);
   for (const h of PARTIAL_OR_CONDITIONAL) asked.delete(h);
@@ -45,7 +51,7 @@ export async function robotsResponse(request) {
   if (!origin.ok) {
     return new Response(fullRobotsTxt(""), {
       status: 200,
-      headers: { "content-type": "text/plain; charset=utf-8" },
+      headers: { "content-type": "text/plain; charset=utf-8", "cache-control": COMPOSED_CACHE_CONTROL },
     });
   }
 
@@ -57,6 +63,9 @@ export async function robotsResponse(request) {
   headers.delete("content-encoding");
   headers.delete("etag");
   headers.delete("last-modified");
+  headers.delete("age");
+  headers.delete("expires");
+  headers.set("cache-control", COMPOSED_CACHE_CONTROL);
   headers.set("content-type", "text/plain; charset=utf-8");
   return new Response(patched, { status: origin.status, headers });
 }

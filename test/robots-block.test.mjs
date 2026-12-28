@@ -79,3 +79,44 @@ describe("Sitemap pointer guarantee (v1.6.1)", () => {
   });
 });
 
+// 1.42.0: the shared AI training signal of an individual IETF draft
+// (draft-kelley-aipref-training-preference-signal-01).
+describe("shared AI training group (1.42.0)", () => {
+  const GROUP = "User-Agent: __usage_ai-training\nDisallow: /";
+  const out = fullRobotsTxt("Disallow: /tools/");
+
+  it("is present exactly once, spelled as the draft spells it", () => {
+    expect(out.split(`\n${GROUP}\n`)).toHaveLength(2);
+    expect(out.match(/__usage_ai-training/g)).toHaveLength(1);
+  });
+
+  it("leaves a bare origin rule in User-agent: *", () => {
+    expect(groupFor(out, "Disallow: /tools/")).toBe("*");
+    expect(out.match(/^Disallow: \/tools\/$/gm)).toHaveLength(1);
+  });
+
+  it("closes the last crawler's group, so nothing of that group changes", () => {
+    expect(out).toContain("User-agent: meta-externalagent\nDisallow: /\n\n#");
+  });
+
+  it("keeps one Content-Signal line, with the same bytes", () => {
+    expect(out.match(/^\s*content-signal\s*:.*$/gim)).toEqual([
+      "Content-Signal: search=yes,ai-train=no,ai-input=yes,use=reference",
+    ]);
+  });
+
+  it("names the draft and the conditional license in the comment above it", () => {
+    const comment = out.slice(out.indexOf("User-agent: meta-externalagent"), out.indexOf(GROUP));
+    expect(comment).toContain("https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.txt");
+    expect(comment).toContain("https://juanlentino.com/tdm-policy/#grant");
+    expect(comment).toMatch(/draft/);
+  });
+});
+
+describe("the use=reference note (1.42.0)", () => {
+  it("says Cloudflare documents the field, and that nothing here depends on it", () => {
+    expect(OWNED_ROBOTS_HEADER).not.toMatch(/NOT part of the Cloudflare/);
+    expect(OWNED_ROBOTS_HEADER).toMatch(/Cloudflare documents a "use" field/);
+    expect(OWNED_ROBOTS_HEADER).toMatch(/NOT load-bearing/);
+  });
+});
