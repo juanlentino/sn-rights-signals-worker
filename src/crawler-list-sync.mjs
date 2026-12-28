@@ -1,4 +1,4 @@
-import { NAMED_CRAWLERS } from "./robots-block.mjs";
+import { NAMED_CRAWLERS, TRAINING_SIGNAL_TOKEN } from "./robots-block.mjs";
 
 const DOCS_URL = "https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/";
 const FETCH_TIMEOUT_MS = 10000;
@@ -10,7 +10,8 @@ const FETCH_TIMEOUT_MS = 10000;
 // verified against the real page 2026-07-23: without this, tag noise
 // between "User-agent: X" and "Disallow: /" on separate lines defeats a
 // naive regex entirely (0 matches). Pull every "User-agent: X ... Disallow:
-// /" pair out of the cleaned text (excluding the wildcard block) as the
+// /" pair out of the cleaned text (excluding the wildcard block, and the
+// shared AI training token, which names a use and not a crawler) as the
 // ground truth to diff our hand-maintained list against. Fragile by nature
 // (scrapes prose docs, not an API). Radar's GET /radar/bots is an API but not
 // this list: checked 2026-10-19, its AI_CRAWLER category (39 bots) lacks 5 of
@@ -20,7 +21,7 @@ const FETCH_TIMEOUT_MS = 10000;
 export function parseCrawlersFromDocs(html) {
   const text = html.replace(/<[^>]+>/g, "");
   const matches = [...text.matchAll(/User-agent:\s*([A-Za-z0-9_.-]+)\s*\n\s*Disallow:\s*\//g)];
-  return [...new Set(matches.map((m) => m[1]).filter((name) => name !== "*"))].sort();
+  return [...new Set(matches.map((m) => m[1]).filter((name) => name !== "*" && name !== TRAINING_SIGNAL_TOKEN))].sort();
 }
 
 // { checked_at, drift, missing[] (Cloudflare added, we don't have),

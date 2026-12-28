@@ -1,0 +1,176 @@
+[
+ {
+  "@type": [
+   "http://www.w3.org/ns/odrl/2/Offer"
+  ],
+  "http://www.w3.org/ns/odrl/2/assigner": [
+   {
+    "@id": "https://juanlentino.com",
+    "http://www.w3.org/2006/vcard/ns#fn": [
+     {
+      "@value": "Juan Lentino"
+     }
+    ],
+    "http://www.w3.org/2006/vcard/ns#hasURL": [
+     {
+      "@value": "https://juanlentino.com/contact/"
+     }
+    ]
+   }
+  ],
+  "https://juanlentino.com/ns/tdm#effectiveDate": [
+   {
+    "@value": "2026-12-28"
+   }
+  ],
+  "https://juanlentino.com/ns/tdm#humanReadable": [
+   {
+    "@value": "https://juanlentino.com/tdm-policy/"
+   }
+  ],
+  "https://juanlentino.com/ns/tdm#status": [
+   {
+    "@value": "published"
+   }
+  ],
+  "https://juanlentino.com/ns/tdm#version": [
+   {
+    "@value": "1.4"
+   }
+  ],
+  "http://www.w3.org/ns/odrl/2/permission": [
+   {
+    "http://www.w3.org/ns/odrl/2/action": [
+     {
+      "@id": "http://www.w3.org/ns/tdmrep#mine"
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/constraint": [
+     {
+      "http://www.w3.org/ns/odrl/2/leftOperand": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/purpose"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/operator": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/eq"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/rightOperand": [
+       {
+        "@id": "https://juanlentino.com/ns/tdm#search"
+       }
+      ]
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/target": [
+     {
+      "@id": "https://juanlentino.com/#all-content"
+     }
+    ]
+   },
+   {
+    "http://www.w3.org/ns/odrl/2/action": [
+     {
+      "@id": "http://www.w3.org/ns/tdmrep#mine"
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/constraint": [
+     {
+      "http://www.w3.org/ns/odrl/2/leftOperand": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/purpose"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/operator": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/eq"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/rightOperand": [
+       {
+        "@id": "https://juanlentino.com/ns/tdm#ai-input"
+       }
+      ]
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/target": [
+     {
+      "@id": "https://juanlentino.com/#all-content"
+     }
+    ]
+   },
+   {
+    "http://www.w3.org/ns/odrl/2/action": [
+     {
+      "@id": "http://www.w3.org/ns/tdmrep#mine"
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/constraint": [
+     {
+      "http://www.w3.org/ns/odrl/2/leftOperand": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/purpose"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/operator": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/eq"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/rightOperand": [
+       {
+        "@id": "https://juanlentino.com/ns/tdm#ai-train"
+       }
+      ]
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/duty": [
+     {
+      "http://www.w3.org/ns/odrl/2/action": [
+       {
+        "@id": "http://www.w3.org/ns/odrl/2/attribute"
+       }
+      ],
+      "http://www.w3.org/ns/odrl/2/attributedParty": [
+       {
+        "http://www.w3.org/2006/vcard/ns#fn": [
+         {
+          "@value": "Juan Lentino"
+         }
+        ],
+        "http://www.w3.org/2006/vcard/ns#hasURL": [
+         {
+          "@value": "https://juanlentino.com"
+         }
+        ]
+       }
+      ],
+      "https://juanlentino.com/ns/tdm#attributionStandard": [
+       {
+        "@value": "https://creativecommons.org/licenses/by/4.0/legalcode#s3a"
+       }
+      ],
+      "https://juanlentino.com/ns/tdm#conditions": [
+       {
+        "@value": "https://juanlentino.com/tdm-policy/#grant"
+       }
+      ]
+     }
+    ],
+    "http://www.w3.org/ns/odrl/2/target": [
+     {
+      "@id": "https://juanlentino.com/#all-content"
+     }
+    ]
+   }
+  ],
+  "http://www.w3.org/ns/odrl/2/profile": [
+   {
+    "@id": "http://www.w3.org/ns/tdmrep"
+   }
+  ],
+  "@id": "https://juanlentino.com/tdm-policy/1.4"
+ }
+]

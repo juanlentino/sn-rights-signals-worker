@@ -7,8 +7,14 @@
 // regression v1.7.0 exists to prevent.
 
 import { childrenNamed, parseXml, textOf } from "./mini-xml.mjs";
-import { POLICY_STATUS, POLICY_VERSION } from "../src/constants.mjs";
+import {
+  ATTRIBUTION_STANDARD_URL,
+  POLICY_STATUS,
+  POLICY_VERSION,
+  TDM_POLICY_URL,
+} from "../src/constants.mjs";
 import { POLICY_SECTIONS } from "../src/tdm-policy-terms.mjs";
+import { SN_TDM_NS } from "../src/tdm-policy-odrl.mjs";
 import { contentSignalLines, header } from "./rights-checks-transport.mjs";
 
 const UNCONDITIONAL = ["search", "ai-input"];
@@ -17,6 +23,11 @@ const UNCONDITIONAL = ["search", "ai-input"];
 // once so the "exactly once" and "every HTML surface" checks below can never
 // drift apart into two slightly different literals.
 const WEBMCP_TAG_SRC = 'src="https://juanlentino.com/webmcp/bridge.js"';
+
+// Our own terms appear in the ODRL document by their full address.
+const sn = (term) => `${SN_TDM_NS}${term}`;
+const localTerm = (s) => (s.startsWith(SN_TDM_NS) ? s.slice(SN_TDM_NS.length) : "");
+const purposeOf = (p) => localTerm(String(p.constraint?.[0]?.rightOperand?.["@id"] || ""));
 
 function usageTokens(license) {
   return childrenNamed(license, "permits")
@@ -193,19 +204,18 @@ export function documentChecks(a, check, bridgeSri) {
       // expressions of the same grant, checked against EACH OTHER. Either one
       // drifting alone is the defect this exists to catch.
       const doc = JSON.parse(a.policyOdrl.body);
-      const purposeOf = (p) => String(p.constraint?.[0]?.["odrl:rightOperand"] || "");
       const dutied = new Set(
-        doc.permission.filter((p) => p.duty?.length).map((p) => purposeOf(p).replace(/^sn:/, "")),
+        doc.permission.filter((p) => p.duty?.length).map(purposeOf),
       );
       const free = new Set(
-        doc.permission.filter((p) => !p.duty?.length).map((p) => purposeOf(p).replace(/^sn:/, "")),
+        doc.permission.filter((p) => !p.duty?.length).map(purposeOf),
       );
       for (const t of UNCONDITIONAL) {
         if (!free.has(t)) throw new Error(`${t} is not an unconditional ODRL permission`);
       }
       if (!dutied.has("ai-train")) throw new Error("ai-train carries no ODRL duty");
       if (free.has("ai-train")) throw new Error("ai-train is permitted with no duty");
-      const duty = doc.permission.find((p) => purposeOf(p) === "sn:ai-train").duty[0];
+      const duty = doc.permission.find((p) => purposeOf(p) === "ai-train").duty[0];
       if (duty.action !== "attribute") throw new Error(`duty action is ${duty.action}`);
     }),
 
@@ -234,13 +244,13 @@ export function documentChecks(a, check, bridgeSri) {
       }
       // ODRL: the CC reference may appear, but only under a local namespace.
       const duty = JSON.parse(a.policyOdrl.body)
-        .permission.find((p) => /ai-train/.test(String(p.constraint?.[0]?.["odrl:rightOperand"])))
+        .permission.find((p) => purposeOf(p) === "ai-train")
         .duty[0];
-      if (!String(duty["sn:attributionStandard"] || "").includes("creativecommons.org")) {
+      if (duty[sn("attributionStandard")] !== ATTRIBUTION_STANDARD_URL) {
         throw new Error("the ODRL duty does not name the incorporated attribution standard");
       }
-      if (String(duty["sn:conditions"]).includes("creativecommons.org")) {
-        throw new Error("the ODRL governing conditions point at CC BY instead of the policy");
+      if (duty[sn("conditions")] !== `${TDM_POLICY_URL}#grant`) {
+        throw new Error("the ODRL governing conditions do not point at section 2 of the policy");
       }
     }),
 
@@ -249,14 +259,14 @@ export function documentChecks(a, check, bridgeSri) {
       const html = String(a.policy.body);
       const version = html.match(/<meta name="tdm-policy-version" content="([^"]*)">/);
       const status = html.match(/<meta name="tdm-policy-status" content="([^"]*)">/);
-      if (doc["sn:version"] !== version?.[1]) {
-        throw new Error(`odrl=${doc["sn:version"]} html=${version?.[1]}`);
+      if (doc[sn("version")] !== version?.[1]) {
+        throw new Error(`odrl=${doc[sn("version")]} html=${version?.[1]}`);
       }
-      if (doc["sn:status"] !== status?.[1]) {
-        throw new Error(`odrl=${doc["sn:status"]} html=${status?.[1]}`);
+      if (doc[sn("status")] !== status?.[1]) {
+        throw new Error(`odrl=${doc[sn("status")]} html=${status?.[1]}`);
       }
-      if (!String(doc.uid).endsWith(doc["sn:version"])) {
-        throw new Error(`uid ${doc.uid} is not versioned to ${doc["sn:version"]}`);
+      if (!String(doc.uid).endsWith(doc[sn("version")])) {
+        throw new Error(`uid ${doc.uid} is not versioned to ${doc[sn("version")]}`);
       }
     }),
 
@@ -273,7 +283,7 @@ export function documentChecks(a, check, bridgeSri) {
       }
     }),
 
-    check("/ns/tdm: defines every sn: term the live ODRL policy emits", () => {
+    check("/ns/tdm: defines every local term the live ODRL policy emits", () => {
       // Walks the DEPLOYED ODRL document rather than the source, so a term
       // added to the policy without a definition fails here even if the two
       // repos were edited in different sessions. Three of these terms are
@@ -282,19 +292,17 @@ export function documentChecks(a, check, bridgeSri) {
       const emitted = new Set();
       const visit = (n) => {
         if (typeof n === "string") {
-          const m = n.match(/^sn:([A-Za-z0-9_-]+)$/);
-          if (m) emitted.add(m[1]);
+          if (localTerm(n)) emitted.add(localTerm(n));
         } else if (Array.isArray(n)) n.forEach(visit);
         else if (n && typeof n === "object") {
           for (const [k, v] of Object.entries(n)) {
-            const m = k.match(/^sn:([A-Za-z0-9_-]+)$/);
-            if (m) emitted.add(m[1]);
+            if (localTerm(k)) emitted.add(localTerm(k));
             visit(v);
           }
         }
       };
       visit(JSON.parse(a.policyOdrl.body));
-      if (emitted.size < 8) throw new Error(`only ${emitted.size} sn: terms found — the walk is vacuous`);
+      if (emitted.size < 8) throw new Error(`only ${emitted.size} local terms found: the walk is vacuous`);
       const graph = JSON.parse(a.nsTdmJson.body)["@graph"] || [];
       const defined = new Set(graph.map((n) => String(n["@id"]).replace(/^sn:/, "")));
       const missing = [...emitted].filter((t) => !defined.has(t));
@@ -319,12 +327,10 @@ export function documentChecks(a, check, bridgeSri) {
         line
           .split(",")
           .map((p) => p.trim().split("=")[0])
-          .filter((t) => t && t !== "use"), // use= is the non-normative local extension
+          .filter((t) => t && t !== "use"), // use= is the non-normative optional extension
       );
       const purposes = new Set(
-        JSON.parse(a.policyOdrl.body).permission.map((p) =>
-          String(p.constraint?.[0]?.["odrl:rightOperand"] || "").replace(/^sn:/, ""),
-        ),
+        JSON.parse(a.policyOdrl.body).permission.map(purposeOf),
       );
       const missing = [...signalTerms].filter((t) => !purposes.has(t));
       const extra = [...purposes].filter((t) => !signalTerms.has(t));

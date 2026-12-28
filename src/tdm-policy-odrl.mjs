@@ -30,8 +30,14 @@ import {
 // TEMPLATE PROVENANCE: modelled on the W3C TDMRep techniques note and on
 // Springer Nature's production policy at
 // https://datasolutions.springernature.com/tdm/SNTDMPolicy.json — same
-// @context stack, same Offer/profile/assigner/permission shape, same practice
-// of versioning inside the `uid` path. Deliberately NOT invented here.
+// Offer/profile/assigner/permission shape, same practice of versioning inside
+// the `uid` path. Deliberately NOT invented here.
+//
+// 1.42.0: the form is the one the TDMRep report requires
+// (https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/).
+// @context is exactly the report's two contexts, so no prefix of our own can be
+// declared: a term of ours is written as its full address, as a key or as an
+// @id. What every name resolves to is pinned in test/tdm-policy-odrl.test.mjs.
 //
 // THE ODRL FIT IS EXACT, WHICH IS WHY THE PROSE DID NOT HAVE TO BEND. ODRL
 // defines a Duty as "a pre-condition which must be fulfilled in order to
@@ -44,11 +50,10 @@ import {
 
 // Purpose tokens. There is no standardised ODRL right-operand vocabulary for
 // "train a model" vs "ground an answer", so these are LOCALLY DEFINED and
-// namespaced as such — the same discipline applied to use=reference in
-// robots.txt. A namespaced local term a parser can resolve to a documented
-// URI is honest; an unmarked bare token beside standard ones is not.
+// namespaced as such. A namespaced local term a parser can resolve to a
+// documented URI is honest; an unmarked bare token beside standard ones is not.
 export const SN_TDM_NS = `${SITE_ORIGIN}/ns/tdm#`;
-const purpose = (token) => `sn:${token}`;
+const sn = (term) => `${SN_TDM_NS}${term}`;
 
 const TARGET = `${SITE_ORIGIN}/#all-content`;
 
@@ -57,7 +62,7 @@ function permission(token, duty) {
     target: TARGET,
     action: "tdm:mine",
     constraint: [
-      { "odrl:leftOperand": "purpose", operator: "eq", "odrl:rightOperand": purpose(token) },
+      { leftOperand: "purpose", operator: "eq", rightOperand: { "@id": sn(token) } },
     ],
   };
   return duty ? { ...rule, duty } : rule;
@@ -65,17 +70,7 @@ function permission(token, duty) {
 
 export function tdmPolicyOdrl() {
   return {
-    "@context": [
-      "http://www.w3.org/ns/odrl.jsonld",
-      "http://www.w3.org/2006/vcard/ns",
-      {
-        tdm: "http://www.w3.org/ns/tdmrep/",
-        sn: SN_TDM_NS,
-        "odrl:leftOperand": { "@type": "@id" },
-        "odrl:rightOperand": { "@type": "@id" },
-        "vcard:hasURL": { "@type": "@id" },
-      },
-    ],
+    "@context": ["http://www.w3.org/ns/odrl.jsonld", "http://www.w3.org/ns/tdmrep.jsonld"],
     // Versioned in the uid path, as Springer's is. A licensee accepted a
     // specific document; that document must stay identifiable after the terms
     // move on. Superseded uids keep their OpenTimestamps anchor.
@@ -106,39 +101,35 @@ export function tdmPolicyOdrl() {
           // C1–C5 are prose and stay prose. ODRL has no left operand for
           // "visible to the end user in the same response", and inventing one
           // would produce a term no processor can evaluate while implying it
-          // can. `sn:conditions` is namespaced local metadata that points a
+          // can. `conditions` is namespaced local metadata that points a
           // machine at the operative text instead of faking it.
           //
           // `consequence` is deliberately ABSENT: there is no remedial step
           // that cures a failed condition precedent, and modelling one would
           // restate the grant as a covenant.
-          "sn:conditions": `${TDM_POLICY_URL}#grant`,
+          [sn("conditions")]: `${TDM_POLICY_URL}#grant`,
           // The incorporated definition of adequate attribution (CC BY 4.0
           // §3(a)). NAMESPACED ON PURPOSE. An ODRL/RSL consumer must not be
           // able to mistake it for the governing term: on its own §3(a) is
-          // satisfied by a model card, and C2 is not. `sn:conditions` above is
+          // satisfied by a model card, and C2 is not. `conditions` above is
           // what governs; this only says which standard C1 borrows.
-          "sn:attributionStandard": ATTRIBUTION_STANDARD_URL,
+          [sn("attributionStandard")]: ATTRIBUTION_STANDARD_URL,
         },
       ]),
     ],
 
     // Non-normative, for a human reading the JSON. Nothing resolves these.
-    "sn:status": POLICY_STATUS,
-    "sn:version": POLICY_VERSION,
-    "sn:effectiveDate": POLICY_DATE,
-    "sn:humanReadable": TDM_POLICY_URL,
-    "sn:note":
-      POLICY_STATUS === "draft"
-        ? "DRAFT — not reviewed by IP counsel, not final legal terms. See the human-readable policy."
-        : "",
+    [sn("status")]: POLICY_STATUS,
+    [sn("version")]: POLICY_VERSION,
+    [sn("effectiveDate")]: POLICY_DATE,
+    [sn("humanReadable")]: TDM_POLICY_URL,
   };
 }
 
 export const TDM_POLICY_ODRL_JSON = JSON.stringify(tdmPolicyOdrl(), null, 2);
 
-export function tdmPolicyOdrlResponse() {
-  return new Response(TDM_POLICY_ODRL_JSON, {
+export function tdmPolicyOdrlResponse(json = TDM_POLICY_ODRL_JSON) {
+  return new Response(json, {
     status: 200,
     headers: {
       "content-type": "application/ld+json; charset=utf-8",

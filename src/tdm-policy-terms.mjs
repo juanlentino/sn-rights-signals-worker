@@ -13,17 +13,25 @@
 //      that section is a legal change, not an editorial one.
 //   4. Any change to §2 changes what a licensee already accepted — bump
 //      POLICY_VERSION in constants.mjs and timestamp the superseded text.
+//      Every bump also needs a fixed copy of the version it replaces, for its
+//      permanent address: see tdm-policy-versions.mjs.
 
 import {
   ATTRIBUTION_STANDARD_NAME,
   ATTRIBUTION_STANDARD_URL,
   CONTACT_URL,
+  LICENSE_LINK_TYPE,
   LICENSE_URL,
   RIGHTSHOLDER,
   ROBOTS_URL,
   SITE_ORIGIN,
   TDMREP_URL,
+  TDM_POLICY_URL,
 } from "./constants.mjs";
+import { TRAINING_SIGNAL_DRAFT_URL, TRAINING_SIGNAL_TOKEN } from "./robots-block.mjs";
+
+const LEDGER_URL =
+  "https://github.com/juanlentino/signal-and-noise-provenance/blob/main/rights-signals/tdm-policy";
 
 // Section list, in document order. Each entry renders as <section id> with an
 // <h2>; the page builds its table of contents from this same array, so a new
@@ -214,6 +222,13 @@ any one of them reaches the others, and so that a human reviewer can trace the w
       <code>License:</code> pointer to the RSL file</td>
     </tr>
     <tr>
+      <td>Shared AI training signal</td>
+      <td><a href="${ROBOTS_URL}">/robots.txt</a></td>
+      <td><code>User-Agent: ${TRAINING_SIGNAL_TOKEN}</code> with <code>Disallow: /</code>, from an
+      <a href="${TRAINING_SIGNAL_DRAFT_URL}">individual IETF draft</a>: the reservation of &sect;1,
+      stated as a preference against training generative AI models on this content</td>
+    </tr>
+    <tr>
       <td>TDMRep</td>
       <td><a href="${TDMREP_URL}">/.well-known/tdmrep.json</a></td>
       <td><code>tdm-reservation: 1</code> and <code>tdm-policy</code> pointing at this page</td>
@@ -228,13 +243,13 @@ any one of them reaches the others, and so that a human reviewer can trace the w
       <td>HTTP headers</td>
       <td>every response, HTML and <code>/wp-json</code> alike</td>
       <td><code>TDM-Reservation</code>, <code>TDM-Policy</code>, <code>Content-Signal</code>, and a
-      <code>Link: &lt;/license.xml&gt;; rel="license"</code></td>
+      <code>Link: &lt;/license.xml&gt;; rel="license"; type="${LICENSE_LINK_TYPE}"</code></td>
     </tr>
     <tr>
       <td>Vocabulary</td>
       <td><a href="${SITE_ORIGIN}/ns/tdm">/ns/tdm</a></td>
-      <td>definitions for the locally-defined <code>sn:</code> terms the machine-readable policy
-      uses, each with a resolving fragment. Definitions only &mdash; nothing there grants
+      <td>definitions for the locally-defined terms (<code>sn:</code> for short) the
+      machine-readable policy uses, each with a resolving fragment. Definitions only &mdash; nothing there grants
       anything</td>
     </tr>
     <tr>
@@ -242,6 +257,13 @@ any one of them reaches the others, and so that a human reviewer can trace the w
       <td>this URL, requested as <code>application/ld+json</code></td>
       <td>the same permissions as a machine-readable W3C TDMRep policy: the two unconditional
       permits, and the training permit carrying an ODRL <code>attribute</code> duty</td>
+    </tr>
+    <tr>
+      <td>Permanent addresses</td>
+      <td><a href="${TDM_POLICY_URL}1.4">/tdm-policy/1.4</a>,
+      <a href="${TDM_POLICY_URL}1.3">/tdm-policy/1.3</a></td>
+      <td>versions 1.4 and 1.3 of this policy, each as HTML or, requested as
+      <code>application/ld+json</code>, as the machine-readable policy</td>
     </tr>
     <tr>
       <td>HTML metadata</td>
@@ -320,12 +342,13 @@ who accepted it or whether its terms are enforceable.</p>`,
 <p class="note-label">The notes below are commentary. They grant nothing, restrict nothing, and
 form no part of the terms above.</p>
 
-<p><strong><code>use=reference</code> is a local extension.</strong> The
+<p><strong><code>use=reference</code> is an optional extension.</strong> The
 <code>Content-Signal</code> line published in <a href="${ROBOTS_URL}">robots.txt</a> and in the HTTP
 headers carries a fourth term, <code>use=reference</code>, after the three standard terms
-<code>search</code>, <code>ai-train</code>, and <code>ai-input</code>. <code>use</code> is
-<strong>not part of the Cloudflare Content Signals vocabulary</strong>. It is published here as a
-locally-defined hint that content taken under <code>ai-input</code> is expected to be referenced and
+<code>search</code>, <code>ai-train</code>, and <code>ai-input</code>. As of December 2026,
+Cloudflare documents a <code>use</code> field, with the value <code>reference</code>, as an
+<a href="https://developers.cloudflare.com/bots/additional-configurations/managed-robots-txt/">optional
+extension to Content Signals that it is testing</a>. It is published here as a hint that content taken under <code>ai-input</code> is expected to be referenced and
 cited rather than reproduced whole, and it is
 <strong>not load-bearing</strong>: nothing in this policy depends on it, and a parser that does not
 recognise it loses nothing by ignoring it. The operative statement of that expectation is
@@ -344,6 +367,22 @@ discovered by a reader who goes looking for one.</p>
 monthly read records are anchored beside the policy versions. No term in
 <a href="#reservation">&sect;1</a>, <a href="#grant">&sect;2</a> or <a href="#unconditional">&sect;3</a>
 differed from 1.2.</p>
+
+<p><strong>Version 1.4.</strong> Adds the shared AI training group to
+<a href="${ROBOTS_URL}">robots.txt</a> and lists it in <a href="#pointers">&sect;5</a>, gives
+versions 1.3 and 1.4 addresses of their own, corrects the note on <code>use=reference</code> above,
+names the type of the link to <a href="${LICENSE_URL}">license.xml</a>, and writes the
+machine-readable policy with the two contexts, the profile and the action the
+<a href="https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/">TDMRep report</a>
+requires. No term in <a href="#reservation">&sect;1</a>, <a href="#grant">&sect;2</a> or
+<a href="#unconditional">&sect;3</a> changed.</p>
+
+<p><strong>Earlier versions.</strong> Version 1.3 is kept at
+<a href="${TDM_POLICY_URL}1.3">/tdm-policy/1.3</a>. Versions 1.1 and 1.2 are kept in the public
+ledger, where each record has the page as it was served and its timestamp proof beside it: version
+1.1 is record <a href="${LEDGER_URL}/v2.json">v2</a>, and version 1.2 is records
+<a href="${LEDGER_URL}/v3.json">v3</a> to <a href="${LEDGER_URL}/v8.json">v8</a>, which hold the
+same text. Version 1.0 is described above.</p>
 
 <p><strong>Why a reservation and a grant in the same stack.</strong> Reading
 <a href="${LICENSE_URL}">/license.xml</a> in isolation, a parser sees <code>ai-train</code>

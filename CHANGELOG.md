@@ -2,6 +2,23 @@
 
 ## Unreleased
 
+## 1.42.0 - 2026-12-28
+
+Policy version 1.4. No term in sections 1, 2 or 3 changed.
+
+### Added
+- **`/robots.txt` carries the shared AI training group** of an individual IETF draft ([draft-kelley-aipref-training-preference-signal-01](https://www.ietf.org/archive/id/draft-kelley-aipref-training-preference-signal-01.txt)): `User-Agent: __usage_ai-training` with `Disallow: /`. The comment above it says that it is a draft and that the conditional training license still stands for a party that accepts it. The file keeps one `Content-Signal` line with the same value, a bare origin rule still joins `User-agent: *`, and the weekly crawler-list check skips the token, which names a use and not a crawler.
+- **Permanent addresses for the policy: `/tdm-policy/1.3` and `/tdm-policy/1.4`**, with or without a trailing slash, as HTML, JSON or Markdown like `/tdm-policy/`. 1.3 is a fixed copy of the bytes it was served as, with its own canonical, without the WebMCP script tag and with one line that names the current version; a test undoes those edits and compares the hash with the public ledger record. 1.4 is rendered from the current text, also without the tag. Any other version goes to the origin as before. Reads of these addresses count as `rights`, and the policy links to the ledger records of 1.1 and 1.2.
+- **`Signature-Agent` is read as a dictionary too** (`g="https://agent.example"`), with the parser `web-bot-auth` already exports. Of several members, the one the signature covers is used, or none. https, a public hostname, no redirects, the size cap and the fixed directory path apply to both forms; the quoted string reads as before, and an unquoted or malformed value counts as absent.
+
+### Changed
+- **The JSON form of the policy follows the [TDMRep report](https://www.w3.org/community/reports/tdmrep/CG-FINAL-tdmrep-20240510/).** `@context` is exactly the two values it requires, `tdm:mine` resolves to `http://www.w3.org/ns/tdmrep#mine`, and the constraint resolves to ODRL's own terms; the contact addresses (`vcard:hasURL`) read as plain text under the two contexts, as in the report's own example. **For a program that reads this JSON by key name:** two keys changed name, `odrl:leftOperand` to `leftOperand` and `odrl:rightOperand` to `rightOperand`; the value of `rightOperand` is now an object, `{"@id": "https://juanlentino.com/ns/tdm#search"}`; the `sn:` keys are written as full addresses (`https://juanlentino.com/ns/tdm#version`), which they already resolved to; and the empty `sn:note` is gone. The permissions, the duty and its conditions are the same, and a test compares them with 1.3. `/tdm-policy/1.3` keeps the old form.
+- **`/robots.txt` is sent with `cache-control: public, max-age=3600`** whenever the Worker composes the body, instead of the origin's value; the origin's `Age` and `Expires` are dropped with it. The 5xx, 429 and 3xx passthroughs are unchanged.
+- **The license links are typed `application/rsl+xml`** ([RSL 1.0](https://rslstandard.org/rsl), 4.5 and 4.6.1): the `Link` header on every response and the policy page's link tag. `/license.xml` itself is still served as `application/xml`.
+- **The note on `use=reference`** in `/robots.txt` and in the policy's appendix says that Cloudflare documents a `use` field, with the value `reference`, as an optional extension to Content Signals that it is testing. Nothing here depends on it, and the served value is the same.
+- The live check asserts the training group and the typed license link, and compares the ODRL duty's conditions and attribution standard with their exact addresses.
+- README: the `echoes` view of the machine-readers endpoint is documented.
+
 ## 1.41.1 - 2026-12-25
 
 ### Fixed

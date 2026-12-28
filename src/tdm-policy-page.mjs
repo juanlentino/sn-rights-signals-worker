@@ -1,5 +1,6 @@
 import {
   CONTACT_URL,
+  LICENSE_LINK_TYPE,
   LICENSE_URL,
   POLICY_DATE,
   POLICY_STATUS,
@@ -117,7 +118,12 @@ function statusBannerHtml() {
 </div>`;
 }
 
-export function tdmPolicyHtml() {
+/** @param {{permanent?: boolean}} [opts] permanent: the copy at /tdm-policy/<version>, see tdm-policy-versions.mjs. */
+export function tdmPolicyHtml({ permanent = false } = {}) {
+  const canonical = permanent ? `${TDM_POLICY_URL}${POLICY_VERSION}` : TDM_POLICY_URL;
+  const bridge = permanent
+    ? ""
+    : `<!-- The WebMCP bridge script; the JSON and Markdown forms of this page do not carry it. -->\n${WEBMCP_SCRIPT_TAG}\n`;
   const label = POLICY_STATUS === "draft" ? "Draft" : "In force";
   return `<!doctype html>
 <!--
@@ -143,14 +149,12 @@ export function tdmPolicyHtml() {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${POLICY_TITLE} — juanlentino.com</title>
 <meta name="description" content="${POLICY_DESCRIPTION}">
-<link rel="canonical" href="${TDM_POLICY_URL}">
-<link rel="license" href="${LICENSE_URL}">
+<link rel="canonical" href="${canonical}">
+<link rel="license" type="${LICENSE_LINK_TYPE}" href="${LICENSE_URL}">
 ${TDM_META_TAGS}
 <meta name="tdm-policy-version" content="${POLICY_VERSION}">
 <meta name="tdm-policy-status" content="${POLICY_STATUS}">
-<!-- This page only ever renders as HTML; there is no negotiated JSON form to keep tag-free. -->
-${WEBMCP_SCRIPT_TAG}
-<style>${STYLES}</style>
+${bridge}<style>${STYLES}</style>
 </head>
 <body>
 <main class="wrap">

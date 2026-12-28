@@ -1,11 +1,11 @@
 import { robotsResponse } from "./robots.mjs";
 import { tdmrepResponse } from "./tdmrep.mjs";
 import { rslResponse } from "./rsl.mjs";
-import { tdmPolicyHtml } from "./tdm-policy-page.mjs";
+import { policyDocument } from "./tdm-policy-versions.mjs";
 import { tdmPolicyOdrlResponse } from "./tdm-policy-odrl.mjs";
 import { nsTdmResponse } from "./ns-tdm.mjs";
 import { injectTdmMeta } from "./html-injector.mjs";
-import { TDM_RESERVATION_HEADERS, LICENSE_LINK_HEADER } from "./constants.mjs";
+import { TDM_RESERVATION_HEADERS, LICENSE_LINK_HEADER, policyPathVersion } from "./constants.mjs";
 import { versionResponse } from "./version.mjs";
 import { bypassesRightsSignals } from "./admin-bypass.mjs";
 import { crawlerListStatusResponse, runAndRecordCrawlerListCheck } from "./crawler-list-status.mjs";
@@ -211,9 +211,13 @@ export default {
     // v1.25.0: the bridge's beacon, one row per tool call; always 204.
     if (pathname === WEBMCP_CALL_PATH) return webmcpCallResponse(request, env);
 
-    if (pathname === "/tdm-policy" || pathname === "/tdm-policy/") {
-      if (prefersOdrl(accept)) return withTdmHeaders(tdmPolicyOdrlResponse(), licenceOffer);
-      const page = new Response(tdmPolicyHtml(), {
+    // 1.42.0: the policy page, and each version's permanent address, negotiated
+    // alike. An unknown version falls through to the origin like any path.
+    const policyVersion = policyPathVersion(pathname);
+    if (policyVersion !== null) {
+      const policy = policyDocument(policyVersion);
+      if (prefersOdrl(accept)) return withTdmHeaders(tdmPolicyOdrlResponse(policy.json), licenceOffer);
+      const page = new Response(policy.html, {
         status: 200,
         headers: { "content-type": "text/html; charset=utf-8", vary: "Accept" },
       });

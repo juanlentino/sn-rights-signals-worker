@@ -1,3 +1,4 @@
+import { policyPathVersion } from "./constants.mjs";
 import { ECHOES_LIMIT, echoesQuery } from "./share-echoes.mjs";
 import { vendorVerified } from "./vendor-ranges.mjs";
 import { readSqlJson } from "./sql-response.mjs";
@@ -135,7 +136,7 @@ export function resumeFormat(request, pathname) {
 export function classifySurface(pathname) {
   const p = String(pathname || "/");
   if (p === "/robots.txt") return "robots";
-  if (p === "/.well-known/tdmrep.json" || p === "/license.xml" || p === "/tdm-policy" || p === "/tdm-policy/") return "rights";
+  if (p === "/.well-known/tdmrep.json" || p === "/license.xml" || policyPathVersion(p) !== null) return "rights";
   if (p === "/llms.txt" || p === "/llms-full.txt") return "llms";
   if (p === "/.well-known/agents.json") return "agents-manifest";
   // v1.17.0: the STANDARD-named agent discovery documents get their own class.

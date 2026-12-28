@@ -52,6 +52,16 @@ describe("checkCrawlerListDrift", () => {
     expect(result.extra).toEqual([]);
   });
 
+  // 1.42.0: robots.txt carries the shared AI training token, which names a use
+  // and not a crawler. It is not drift whether or not the docs list it.
+  it("does not report the shared AI training token as drift", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(docsHtmlFor([...NAMED_CRAWLERS, "__usage_ai-training"]))));
+    const listed = await checkCrawlerListDrift();
+    expect(listed).toMatchObject({ drift: false, missing: [], extra: [], live_count: NAMED_CRAWLERS.length });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(docsHtmlFor(NAMED_CRAWLERS))));
+    expect(await checkCrawlerListDrift()).toMatchObject({ drift: false, missing: [], extra: [] });
+  });
+
   it("reports a crawler we have that Cloudflare no longer lists as extra", async () => {
     const withoutOne = NAMED_CRAWLERS.filter((c) => c !== "GPTBot");
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(docsHtmlFor(withoutOne))));

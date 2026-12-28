@@ -86,6 +86,8 @@ describe("license.xml (RSL 1.0)", () => {
   });
 
   it("serves application/xml", () => {
-    expect(rslResponse().headers.get("content-type")).toContain("application/xml");
+    // The links to this file are typed application/rsl+xml (RSL 1.0, 4.5 and
+    // 4.6.1); the file itself stays application/xml.
+    expect(rslResponse().headers.get("content-type")).toBe("application/xml; charset=utf-8");
   });
 });
