@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { decodeEntities, htmlToMarkdown } from "../src/html-to-markdown.mjs";
+import { markdownResponse } from "../src/markdown-negotiation.mjs";
 // The REAL page, saved from https://juanlentino.com/notes/the-pen-is-not-the-notary/
 // on 2026-10-24, untrimmed. The synthetic `.skip-link` fixture in
 // html-to-markdown.test.mjs passed while every live note still opened with the
@@ -91,4 +92,10 @@ describe("the /verify page's own skip link", () => {
     expect(out).toContain("# Verify a Note");
     expect(out).toContain("Four checks run right here.");
   });
+});
+
+it("the response carries the page's language and exactly the converted text", async () => {
+  const res = await markdownResponse(new Response(NOTE, { headers: { "content-type": "text/html" } }));
+  expect(res.headers.get("content-language")).toBe("en-US");
+  expect(await res.text()).toBe(await md(NOTE));
 });

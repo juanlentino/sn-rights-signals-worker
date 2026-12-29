@@ -28,8 +28,18 @@ export function withVaryAccept(response) {
 // marked private/no-store or noindex must not become a publicly cacheable,
 // indexable markdown document. The cache-control default applies only when
 // the origin sent none.
+//
+// Content-Language is the origin's header, or else the page's own <html lang>.
+// A page that states neither, or states something that is not a language tag,
+// gets no Content-Language.
+const LANGUAGE_TAG = /^[a-z]{2,8}(-[a-z0-9]{1,8})*$/i;
+
 export async function markdownResponse(origin) {
-  const markdown = await htmlToMarkdown(origin);
+  let lang;
+  const page = new HTMLRewriter()
+    .on("html", { element(el) { lang ??= el.getAttribute("lang") || ""; } })
+    .transform(origin);
+  const markdown = await htmlToMarkdown(page);
   const headers = new Headers({
     "content-type": "text/markdown; charset=utf-8",
     vary: "Accept",
@@ -39,6 +49,7 @@ export async function markdownResponse(origin) {
     const value = origin.headers.get(name);
     if (value) headers.set(name, value);
   }
+  if (lang && !headers.has("content-language") && LANGUAGE_TAG.test(lang)) headers.set("content-language", lang);
   return new Response(markdown, { status: 200, headers });
 }
 
@@ -93,22 +104,31 @@ async function originMarkdown(origin, requestUrl, userAgent) {
   return new Response(res.body, { status: 200, headers });
 }
 
-// THE CANONICAL. The converted twin names its HTML page as canonical, as
-// /notes/<slug>.md does (one helper, so the two cannot drift). The origin's own
+// A NOTE'S PATH, in English (/notes/<slug>) or Spanish (/notas/<slug>). The one
+// rule for both languages and both Markdown doors: the path without its ending,
+// or null. The ending is "/" for the page and ".md" for its Markdown address.
+const NOTE = /^(\/(?:notes|notas)\/[^/]+)(\/|\.md)$/;
+
+export function notePath(pathname, ending) {
+  const m = NOTE.exec(pathname);
+  return m && m[2] === ending ? m[1] : null;
+}
+
+// THE CANONICAL. The converted twin names its HTML page as canonical, as the
+// note's .md address does (one helper, so the two cannot drift). The origin's own
 // Link header rides along, so its other relations survive; when it already
 // names a canonical, that one stands and none is added. Otherwise only a note
-// URL (/notes/<slug>/) gets one, built from the path, so a query string never
-// leaks into it. Any other page whose canonical the edge cannot know gets none.
-// One spelling for both Markdown doors (/notes/<slug>.md and Accept
+// URL gets one, built from the path, so a query string never leaks into it. Any
+// other page whose canonical the edge cannot know gets none.
+// One spelling for both Markdown doors (the .md address and Accept
 // negotiation), so the two canonical Link headers cannot drift (1.38.3).
 export const canonicalLink = (href) => `<${href}>; rel="canonical"`;
-const NOTE_PAGE = /^\/notes\/([^/]+)\/$/;
 
 function withCanonical(markdown, originLink, requestUrl) {
   if (originLink) markdown.headers.append("Link", originLink);
   if (/rel\s*=\s*"?[^",;]*\bcanonical\b/i.test(originLink || "") || !requestUrl) return markdown;
   const url = new URL(requestUrl);
-  if (NOTE_PAGE.test(url.pathname)) markdown.headers.append("Link", canonicalLink(`${url.origin}${url.pathname}`));
+  if (notePath(url.pathname, "/")) markdown.headers.append("Link", canonicalLink(`${url.origin}${url.pathname}`));
   return markdown;
 }
 
