@@ -23,8 +23,12 @@ afterEach(() => vi.unstubAllGlobals());
 describe.each([["notes", "notas"], ["notas", "notes"]])("a note at /%s/<slug>/", (dir, other) => {
   it("answers its .md address with the bytes and the canonical of the negotiated page", async () => {
     const fn = stubOrigin(page({ names: [`/${dir}/a-note.md`] }));
-    const byUrl = await get(`/${dir}/a-note.md`);
-    expect(fn.mock.calls[0][0].url).toBe(`${BASE}/${dir}/a-note/`);
+    const byUrl = await get(`/${dir}/a-note.md?x=1`);
+    // One request, for the page itself: without the query, and a redirect is
+    // answered, not followed.
+    expect(fn).toHaveBeenCalledTimes(1);
+    const { url, redirect } = fn.mock.calls[0][0];
+    expect({ url, redirect }).toEqual({ url: `${BASE}/${dir}/a-note/`, redirect: "manual" });
     expect(byUrl.status).toBe(200);
     expect(byUrl.headers.get("content-type")).toBe("text/markdown; charset=utf-8");
     const negotiated = await get(`/${dir}/a-note/?ref=feed`, md);
