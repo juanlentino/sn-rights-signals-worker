@@ -23,6 +23,6 @@
     "zod": "^4.6.6"
   },
   "dependencies": {
-    "web-bot-auth": "0.2.0"
+    "web-bot-auth": "0.3.0"
   }
 }
