@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 1.43.0 - 2026-12-29
+
 ### Added
 - **A Spanish note has its Markdown at its own address, `/notas/<slug>.md`, as an English note does at `/notes/<slug>.md`.** The rules are the same ones: it answers only when the note's page names that exact address, the answer carries the canonical `Link` header of `/notas/<slug>/` at both Markdown doors (the `.md` address and `Accept: text/markdown`), and the read counts as Markdown requested. One pattern decides all three for both languages. Tests: `test/note-markdown-languages.test.mjs` runs each check on both languages, and pins the one request the address sends: the note's page, without the query, a redirect not followed.
 - **The Markdown of a page says its language.** `Content-Language` is the origin's own header, or else the page's `<html lang>` (`es-AR` on a Spanish page, `en-US` on an English one). A page that states no language gets no header.
