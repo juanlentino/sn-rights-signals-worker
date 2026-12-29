@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Changed
+- **wrangler 4.153.0 -> 4.164.0** (development only; the lockfile also moves miniflare to 5.20261117.0-beta and workerd to 1.20261117.1, the builds wrangler 4.164.0 pins, all with SLSA provenance). The safe part of Dependabot #141.
+
 ## 1.42.0 - 2026-12-28
 
 Policy version 1.4. No term in sections 1, 2 or 3 changed.
