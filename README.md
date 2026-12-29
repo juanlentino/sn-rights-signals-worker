@@ -70,7 +70,7 @@ the visitor may never see the page; its response is served unchanged (1.38.2).
 | `GET /webmcp/bridge.js` | The WebMCP bridge script (v1.22.0), composed from `src/webmcp-bridge-client.mjs`. `text/javascript`, `max-age=300`, `nosniff`. See "Native WebMCP" below. |
 | `POST /_sn/rights-signals/webmcp-call` | The bridge's beacon (v1.25.0): one sensor row per tool call. Always answers `204`. See "Native WebMCP" below. |
 | Any other page (`GET`/`HEAD`) | Passed through to the origin with the reservation headers. Since 1.31.0 the forwarded URL drops marketing params (`utm_*`, `fbclid`, `gclid`, `dclid`, `msclkid`, `mc_cid`, `mc_eid`, `ref`; exact, case-sensitive keys), so a tracked copy reads the one cached page. Never a redirect of its own: the browser keeps its URL and the beacon its UTM, and an origin 3xx to a same-origin `Location` gets the stripped params appended back. Untouched: other methods, `/wp-*`, `/xmlrpc.php`, `/_sn/`, `/sn-login`, any path with a file extension, a `wordpress_logged_in_` cookie, and preview, customizer or `rest_route` queries. Other params keep their order and bytes. See `src/marketing-params.mjs`. |
-| `GET /notes/<slug>.md` | The note's Markdown at its own URL, the same bytes the Accept negotiation produces for `/notes/<slug>/`, gated on the theme's `<head>` advertisement; `404` otherwise. See "Markdown for agents". |
+| `GET /notes/<slug>.md`, `GET /notas/<slug>.md` | The note's Markdown at its own URL, English and Spanish, the same bytes the Accept negotiation produces for the note's page, gated on the theme's `<head>` advertisement; `404` otherwise. See "Markdown for agents". |
 | Everything else | Proxies to origin. Every proxied response, `/wp-json` and non-HTML included, gets `TDM-Reservation: 1`, `TDM-Policy`, `Content-Signal` and `Link: <https://juanlentino.com/license.xml>; rel="license"; type="application/rsl+xml"` (v1.5.0, typed since 1.42.0). If `content-type` is `text/html`, it also injects `<meta name="tdm-reservation">` / `<meta name="tdm-policy">` and the WebMCP script tag into `<head>` via `HTMLRewriter`, drops `Content-Length`, re-keys the `ETag` with the bridge's SRI, and appends `Vary: Accept`. A request that prefers `text/markdown` gets the page as Markdown instead (see "Markdown for agents" below). Non-HTML bodies (images, CSS, JS, JSON) pass through unmodified. |
 | `GET /_sn/rights-signals/version` | Deploy verification, mirrors the sibling workers' `/_sn/version` pattern (namespaced because sn-analytics already owns the bare path): `{ worker, version, source_commit, cf_version_id, cf_version_tag, deployed_at, sensor{ ae_bound, last_write_ok, last_write_at, detail_last_write_ok } }`. `no-store`. |
 | `GET /_sn/rights-signals/crawler-list-status` | Last result of the weekly crawler-list drift check (see below), as `{ worker, last_check }`. The verdict is kept in isolate memory and in the colo's Cache API (v1.4.3), so it survives isolate eviction. When it is missing, failed or older than 8 days, the request starts one background re-check (v1.4.1), at most once every 10 minutes per isolate: the last-attempt time lives in isolate memory, so a fresh or concurrent isolate can start its own. A failed check publishes a classified code only; the raw reason stays in the logs. |
@@ -140,7 +140,9 @@ Markdown. Only a `200` `text/html` response converts
 dependency). The Markdown response is `text/markdown; charset=utf-8` with
 `Vary: Accept`, keeps the origin's `Cache-Control`, `X-Robots-Tag` and
 `Content-Language` (`public, max-age=300` when the origin sent no
-`Cache-Control`), and carries the same reservation headers. A conversion
+`Cache-Control`), and carries the same reservation headers. When the origin sent
+no `Content-Language`, the page's own `<html lang>` is sent as one; a page that
+states no language gets none. A conversion
 failure is logged and falls back to the HTML (v1.24.3). It applies to proxied
 pages, `/tdm-policy/` and `/ns/tdm`. On those two routes JSON is decided first,
 against HTML only: any acceptable `application/ld+json` or `application/json`
@@ -160,7 +162,10 @@ a page from before the theme's link shipped) is a plain-text `404`, an origin
 `/notes/<slug>/` object this route reads, the plugin's per-post purge of that
 URL refreshes both, and the Worker stores no `.md` object of its own. This
 route is not part of the deletable negotiation unit: Cloudflare's own Markdown
-for Agents has no suffix URL.
+for Agents has no suffix URL. A Spanish note follows the same rule at
+`/notas/<slug>.md`, from `/notas/<slug>/`: one pattern (`notePath()` in
+`src/markdown-negotiation.mjs`) decides the route, the canonical `Link` header
+and the count for both languages.
 A `.md` read is recorded with `markdown_requested` = `1` (blob 10), surface
 `html`, so the sensor counts both doors to the same Markdown.
 
@@ -350,7 +355,7 @@ matches and the frozen enum does not is stored under the family
 | 7 | first party | `1` or `0`; `1` from the taxonomy's `first_party`, from the signed `x-sn-first-party` header (1.30.0, see below), or from a valid `SN-Owner-Agent` token |
 | 8 | User-Agent sample | only when the taxonomy did not match: allowlisted characters, 96 at most (v1.11.0) |
 | 9 | agent (v1.12.0) | the taxonomy entry id; an id whose entry carries `no_user_agent: true` (`google-extended`, `apple-bot-extended`, taxonomy 1.4.0) is a robots.txt control token the vendor never sends, so that hit is impersonation |
-| 10 | markdown requested (v1.18.0; a `/notes/<slug>.md` read counts too) | `1` or `0` |
+| 10 | markdown requested (v1.18.0; a `/notes/<slug>.md` or `/notas/<slug>.md` read counts too) | `1` or `0` |
 | 11 | signed agent (v1.19.0) | `unsigned`, `valid`, `invalid`, `unknown-key` |
 | 12 | verified bot (v1.27.0) | Cloudflare's verified-bot category, read from the `x-sn-verified-bot` header that a zone Transform Rule sets on every request; empty when Cloudflare did not verify the client |
 | 13 | network (v1.28.0) | `cf.asOrganization`, 128 characters at most; empty when Cloudflare supplies none |

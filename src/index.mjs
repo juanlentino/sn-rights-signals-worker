@@ -17,7 +17,7 @@ import { best, parseAccept, prefersMarkdown } from "./accept-markdown.mjs";
 import { hasWebBotAuthHeaders, resolveSignatureState, signatureAgentOrigin } from "./web-bot-auth.mjs";
 import { licenceOfferHeaders } from "./licence-handshake.mjs";
 import { maybeMarkdown, withVaryAccept } from "./markdown-negotiation.mjs";
-import { noteMarkdownResponse, noteMarkdownSlug } from "./note-markdown-url.mjs";
+import { noteMarkdownPath, noteMarkdownResponse } from "./note-markdown-url.mjs";
 import { webmcpBridgeResponse } from "./webmcp-bridge.mjs";
 import { webmcpCallResponse, WEBMCP_CALL_PATH } from "./webmcp-call.mjs";
 import { stripMarketing, withRestoredParams } from "./marketing-params.mjs";
@@ -227,8 +227,8 @@ export default {
 
     // A note's Markdown at its own URL (see note-markdown-url.mjs). Same
     // converter, same reservation headers as every other representation.
-    const noteSlug = request.method === "GET" || request.method === "HEAD" ? noteMarkdownSlug(pathname) : null;
-    if (noteSlug) return withTdmHeaders(await noteMarkdownResponse(forwardable(), noteSlug), licenceOffer);
+    const note = request.method === "GET" || request.method === "HEAD" ? noteMarkdownPath(pathname) : null;
+    if (note) return withTdmHeaders(await noteMarkdownResponse(forwardable(), note), licenceOffer);
 
     // 1.31.0: tracked copies (utm_*, click ids, ref) share the one cached page.
     // Observation above already read the request as it arrived (it records the
